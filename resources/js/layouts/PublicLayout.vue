@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import { PenLine } from '@lucide/vue';
 import { computed } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,9 +30,13 @@ const user = computed(() => page.props.auth.user);
             >
                 <Link
                     :href="home()"
-                    class="font-serif text-xl font-bold tracking-tight"
+                    class="flex min-w-0 items-center gap-1.5 font-serif text-lg font-bold tracking-tight sm:gap-2 sm:text-xl"
                 >
-                    {{ page.props.name }}
+                    <AppLogoIcon
+                        class="size-6 shrink-0 sm:size-7"
+                        aria-hidden="true"
+                    />
+                    <span class="truncate">{{ page.props.name }}</span>
                 </Link>
 
                 <nav class="flex items-center gap-2">
