@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { Eye, EyeOff, Pencil, PenLine, Trash2 } from '@lucide/vue';
+import { Eye, EyeOff, Pencil, PenLine, Send, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import PublishDialog from '@/components/editor/PublishDialog.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -162,6 +163,25 @@ function unpublishStory(story: Draft): void {
                             Edit
                         </Link>
                     </Button>
+                    <PublishDialog
+                        v-if="story.status === 'draft'"
+                        :story-id="story.id"
+                        :title="story.title"
+                        :excerpt="story.excerpt"
+                        :is-mature="story.is_mature"
+                        :comments-enabled="story.comments_enabled"
+                        :is-published="false"
+                    >
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            class="text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+                            data-test="publish-story"
+                        >
+                            <Send />
+                            Publish
+                        </Button>
+                    </PublishDialog>
                     <Button
                         v-if="
                             story.status === 'published' && page.props.auth.user
@@ -182,15 +202,23 @@ function unpublishStory(story: Draft): void {
                             View
                         </Link>
                     </Button>
-                    <Button
+                    <ConfirmDialog
                         v-if="story.status === 'published'"
-                        variant="ghost"
-                        size="sm"
-                        @click="unpublishStory(story)"
+                        :title="`Unpublish “${story.title || 'Untitled story'}”?`"
+                        description="It will be hidden from your profile and the feed, and links to it will stop working. Its reactions and responses are kept, and you can publish it again at any time."
+                        confirm-label="Unpublish"
+                        :destructive="false"
+                        @confirm="unpublishStory(story)"
                     >
-                        <EyeOff />
-                        Unpublish
-                    </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            data-test="unpublish-story"
+                        >
+                            <EyeOff />
+                            Unpublish
+                        </Button>
+                    </ConfirmDialog>
                     <ConfirmDialog
                         :title="`Delete “${story.title || 'Untitled story'}”?`"
                         :description="

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,9 +24,12 @@ const props = defineProps<{
     isMature: boolean;
     commentsEnabled: boolean;
     isPublished: boolean;
-    beforePublish: () => Promise<void>;
+    /** Runs before publishing, e.g. so the editor can save pending changes first. */
+    beforePublish?: () => Promise<void>;
 }>();
 
+const matureId = useId();
+const commentsId = useId();
 const open = ref(false);
 const preparing = ref(false);
 
@@ -44,7 +47,7 @@ async function submit(): Promise<void> {
     preparing.value = true;
 
     try {
-        await props.beforePublish();
+        await props.beforePublish?.();
     } finally {
         preparing.value = false;
     }
@@ -60,13 +63,15 @@ async function submit(): Promise<void> {
 <template>
     <Dialog v-model:open="open">
         <DialogTrigger as-child>
-            <Button
-                size="sm"
-                class="rounded-full bg-emerald-700 text-white hover:bg-emerald-800"
-                data-test="open-publish-dialog"
-            >
-                {{ isPublished ? 'Update' : 'Publish' }}
-            </Button>
+            <slot>
+                <Button
+                    size="sm"
+                    class="rounded-full bg-emerald-700 text-white hover:bg-emerald-800"
+                    data-test="open-publish-dialog"
+                >
+                    {{ isPublished ? 'Update' : 'Publish' }}
+                </Button>
+            </slot>
         </DialogTrigger>
 
         <DialogContent class="sm:max-w-lg">
@@ -93,12 +98,12 @@ async function submit(): Promise<void> {
 
             <div class="flex items-start gap-3">
                 <Checkbox
-                    id="is_mature"
+                    :id="matureId"
                     v-model="form.is_mature"
                     class="mt-0.5"
                 />
                 <div class="grid gap-1">
-                    <Label for="is_mature">Contains mature content</Label>
+                    <Label :for="matureId">Contains mature content</Label>
                     <p class="text-sm text-muted-foreground">
                         Sexual content, graphic violence, self-harm or other
                         adult themes. Mature stories are only shown to signed in
@@ -109,13 +114,13 @@ async function submit(): Promise<void> {
 
             <div class="flex items-start gap-3">
                 <Checkbox
-                    id="comments_enabled"
+                    :id="commentsId"
                     v-model="form.comments_enabled"
                     class="mt-0.5"
                     data-test="comments-enabled"
                 />
                 <div class="grid gap-1">
-                    <Label for="comments_enabled">Allow responses</Label>
+                    <Label :for="commentsId">Allow responses</Label>
                     <p class="text-sm text-muted-foreground">
                         Signed in readers can comment and reply under their pen
                         names.

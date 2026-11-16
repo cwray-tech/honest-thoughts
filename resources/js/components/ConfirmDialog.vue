@@ -17,8 +17,10 @@ withDefaults(
         title: string;
         description: string;
         confirmLabel?: string;
+        /** Use the red button for actions that cannot be undone. */
+        destructive?: boolean;
     }>(),
-    { confirmLabel: 'Delete' },
+    { confirmLabel: 'Delete', destructive: true },
 );
 
 const emit = defineEmits<{
@@ -41,7 +43,11 @@ const emit = defineEmits<{
             <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
-                    :class="buttonVariants({ variant: 'destructive' })"
+                    :class="
+                        buttonVariants({
+                            variant: destructive ? 'destructive' : 'default',
+                        })
+                    "
                     data-test="confirm-action"
                     @click="emit('confirm')"
                 >
