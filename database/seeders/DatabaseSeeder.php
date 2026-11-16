@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,26 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $admin = User::factory()->admin()->create([
+            'name' => 'The Moderator',
+            'username' => 'moderator',
+            'email' => 'admin@example.com',
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
+        $writer = User::factory()->create([
+            'name' => 'Quiet Fox',
+            'username' => 'quietfox',
             'email' => 'test@example.com',
         ]);
+
+        Post::factory(3)->published()->for($writer, 'author')->create();
+        Post::factory()->published()->mature()->for($writer, 'author')->create();
+        Post::factory()->for($writer, 'author')->create();
+
+        User::factory(5)
+            ->has(Post::factory(2)->published(), 'posts')
+            ->create();
+
+        Post::factory()->published()->for($admin, 'author')->create();
     }
 }

@@ -1,7 +1,11 @@
 export type User = {
     id: number;
     name: string;
+    username: string;
+    bio: string | null;
     email: string;
+    is_admin: boolean;
+    mature_content_confirmed_at: string | null;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
@@ -11,7 +15,7 @@ export type User = {
 };
 
 export type Auth = {
-    user: User;
+    user: User | null;
 };
 
 export type Passkey = {
