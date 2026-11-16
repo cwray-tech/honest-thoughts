@@ -17,6 +17,39 @@ export type PostSummary = {
     is_mature: boolean;
     published_at: string | null;
     author?: Author;
+    comments_count?: number;
+    reactions_count?: number;
+};
+
+export type ReactionType =
+    | 'love'
+    | 'funny'
+    | 'wow'
+    | 'sad'
+    | 'angry'
+    | 'grateful';
+
+export type ReactionOption = {
+    value: ReactionType;
+    label: string;
+    emoji: string;
+};
+
+export type ReactionSummary = {
+    counts: Partial<Record<ReactionType, number>>;
+    mine: ReactionType | null;
+};
+
+export type Comment = {
+    id: number;
+    body: string | null;
+    is_removed: boolean;
+    author: Author | null;
+    is_post_author: boolean;
+    created_at: string;
+    can_delete: boolean;
+    can_report: boolean;
+    replies?: Comment[];
 };
 
 export type Post = PostSummary & {
@@ -32,6 +65,7 @@ export type Draft = {
     body: JSONContent | null;
     excerpt: string | null;
     is_mature: boolean;
+    comments_enabled: boolean;
     status: PostStatus;
     hidden_reason: string | null;
     reading_time_minutes: number;

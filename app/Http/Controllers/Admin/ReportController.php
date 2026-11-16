@@ -19,7 +19,7 @@ class ReportController extends Controller
     public function index(): Response
     {
         $reports = Report::open()
-            ->with('post.author')
+            ->with(['post.author', 'comment.author'])
             ->oldest()
             ->paginate(25)
             ->through(fn (Report $report): array => [
@@ -27,6 +27,15 @@ class ReportController extends Controller
                 'reason' => $report->reason->label(),
                 'details' => $report->details,
                 'created_at' => $report->created_at?->toIso8601String(),
+                'comment' => $report->comment === null ? null : [
+                    'id' => $report->comment->id,
+                    'body' => $report->comment->body,
+                    'is_removed' => $report->comment->isRemoved(),
+                    'author' => [
+                        'username' => $report->comment->author->username,
+                        'name' => $report->comment->author->name,
+                    ],
+                ],
                 'post' => [
                     'id' => $report->post->id,
                     'title' => $report->post->title,

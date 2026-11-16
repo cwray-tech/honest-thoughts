@@ -16,7 +16,7 @@ class PublishPost
      *
      * @throws ValidationException
      */
-    public function handle(Post $post, bool $isMature): Post
+    public function handle(Post $post, bool $isMature, bool $commentsEnabled = true): Post
     {
         if ($post->title === '') {
             throw ValidationException::withMessages(['title' => __('Give your story a title before publishing.')]);
@@ -27,6 +27,7 @@ class PublishPost
         }
 
         $post->is_mature = $isMature;
+        $post->comments_enabled = $commentsEnabled;
 
         $verdict = $this->moderator->moderate($post);
 

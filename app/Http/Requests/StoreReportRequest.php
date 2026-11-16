@@ -44,7 +44,7 @@ class StoreReportRequest extends FormRequest
                 /** @var Post $post */
                 $post = $this->route('post');
 
-                if ($post->reports()->where('reporter_id', $this->user()->id)->exists()) {
+                if ($post->reports()->whereNull('comment_id')->where('reporter_id', $this->user()->id)->exists()) {
                     $validator->errors()->add('reason', __('You have already reported this story.'));
                 }
             },

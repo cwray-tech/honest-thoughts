@@ -12,6 +12,12 @@ type QueuedReport = {
     reason: string;
     details: string | null;
     created_at: string;
+    comment: {
+        id: number;
+        body: string;
+        is_removed: boolean;
+        author: { username: string; name: string };
+    } | null;
     post: {
         id: number;
         title: string;
@@ -38,7 +44,7 @@ defineProps<{
     };
 }>();
 
-type Resolution = 'dismiss' | 'hide_post' | 'mark_mature';
+type Resolution = 'dismiss' | 'hide_post' | 'mark_mature' | 'remove_comment';
 
 function resolve(report: QueuedReport, resolution: Resolution): void {
     router.visit(update(report.id), {
@@ -68,6 +74,9 @@ function resolve(report: QueuedReport, resolution: Resolution): void {
             <li v-for="report in reports.data" :key="report.id" class="py-6">
                 <div class="flex flex-wrap items-center gap-2 text-sm">
                     <Badge variant="secondary">{{ report.reason }}</Badge>
+                    <Badge v-if="report.comment" variant="outline">
+                        Comment
+                    </Badge>
                     <Badge v-if="report.post.is_mature" variant="outline">
                         Mature
                     </Badge>
@@ -110,8 +119,28 @@ function resolve(report: QueuedReport, resolution: Resolution): void {
                         report.post.author.username
                     }})
                 </p>
+                <div
+                    v-if="report.comment"
+                    class="mt-3 rounded-md border bg-muted/40 p-3 text-sm"
+                    data-test="reported-comment"
+                >
+                    <p class="font-medium">
+                        {{ report.comment.author.name }} (@{{
+                            report.comment.author.username
+                        }})
+                        <span
+                            v-if="report.comment.is_removed"
+                            class="font-normal text-muted-foreground"
+                        >
+                            · already removed
+                        </span>
+                    </p>
+                    <p class="mt-1 whitespace-pre-line">
+                        {{ report.comment.body }}
+                    </p>
+                </div>
                 <p
-                    v-if="report.post.excerpt"
+                    v-else-if="report.post.excerpt"
                     class="mt-2 line-clamp-2 text-sm text-muted-foreground"
                 >
                     {{ report.post.excerpt }}
@@ -125,6 +154,15 @@ function resolve(report: QueuedReport, resolution: Resolution): void {
 
                 <div class="mt-4 flex flex-wrap gap-2">
                     <Button
+                        v-if="report.comment"
+                        size="sm"
+                        variant="destructive"
+                        @click="resolve(report, 'remove_comment')"
+                    >
+                        Remove comment
+                    </Button>
+                    <Button
+                        v-else
                         size="sm"
                         variant="destructive"
                         @click="resolve(report, 'hide_post')"
@@ -132,7 +170,7 @@ function resolve(report: QueuedReport, resolution: Resolution): void {
                         Hide story
                     </Button>
                     <Button
-                        v-if="!report.post.is_mature"
+                        v-if="!report.comment && !report.post.is_mature"
                         size="sm"
                         variant="outline"
                         @click="resolve(report, 'mark_mature')"

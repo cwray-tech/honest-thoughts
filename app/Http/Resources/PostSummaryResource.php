@@ -27,6 +27,8 @@ class PostSummaryResource extends JsonResource
             'is_mature' => $this->is_mature,
             'published_at' => $this->published_at?->toIso8601String(),
             'author' => AuthorResource::make($this->whenLoaded('author')),
+            'comments_count' => $this->whenCounted('comments'),
+            'reactions_count' => $this->whenCounted('reactions'),
         ];
     }
 }

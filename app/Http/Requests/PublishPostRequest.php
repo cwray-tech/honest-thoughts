@@ -24,6 +24,7 @@ class PublishPostRequest extends FormRequest
     {
         return [
             'is_mature' => ['required', 'boolean'],
+            'comments_enabled' => ['sometimes', 'boolean'],
         ];
     }
 }

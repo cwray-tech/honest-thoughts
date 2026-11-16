@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $body_html
  * @property int $reading_time_minutes
  * @property bool $is_mature
+ * @property bool $comments_enabled
  * @property PostStatus $status
  * @property CarbonImmutable|null $published_at
  * @property CarbonImmutable|null $hidden_at
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $deleted_at
  * @property-read User $author
  */
-#[Fillable(['title', 'slug', 'excerpt', 'body', 'body_html', 'reading_time_minutes', 'is_mature', 'status', 'published_at', 'hidden_at', 'hidden_reason'])]
+#[Fillable(['title', 'slug', 'excerpt', 'body', 'body_html', 'reading_time_minutes', 'is_mature', 'comments_enabled', 'status', 'published_at', 'hidden_at', 'hidden_reason'])]
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
@@ -48,6 +49,7 @@ class Post extends Model
         'title' => '',
         'status' => 'draft',
         'is_mature' => false,
+        'comments_enabled' => true,
         'reading_time_minutes' => 1,
     ];
 
@@ -61,6 +63,7 @@ class Post extends Model
         return [
             'body' => 'array',
             'is_mature' => 'boolean',
+            'comments_enabled' => 'boolean',
             'status' => PostStatus::class,
             'published_at' => 'datetime',
             'hidden_at' => 'datetime',
@@ -85,6 +88,38 @@ class Post extends Model
     public function reports(): HasMany
     {
         return $this->hasMany(Report::class);
+    }
+
+    /**
+     * Get the comments on the post, including replies.
+     *
+     * @return HasMany<Comment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /**
+     * Get the readers' reactions to the post.
+     *
+     * @return HasMany<Reaction, $this>
+     */
+    public function reactions(): HasMany
+    {
+        return $this->hasMany(Reaction::class);
+    }
+
+    /**
+     * Determine whether the given reader may see the full post, applying the mature content gate.
+     */
+    public function isReadableBy(?User $reader): bool
+    {
+        if ($reader !== null && $reader->id === $this->user_id) {
+            return true;
+        }
+
+        return $this->isPublished() && (! $this->is_mature || (bool) $reader?->canViewMatureContent());
     }
 
     /**

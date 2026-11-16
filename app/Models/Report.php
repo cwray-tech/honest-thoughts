@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property int $id
  * @property int $post_id
+ * @property int|null $comment_id
  * @property int $reporter_id
  * @property ReportReason $reason
  * @property string|null $details
@@ -25,9 +26,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Post $post
+ * @property-read Comment|null $comment
  * @property-read User $reporter
  */
-#[Fillable(['post_id', 'reporter_id', 'reason', 'details', 'status', 'resolved_by', 'resolved_at'])]
+#[Fillable(['post_id', 'comment_id', 'reporter_id', 'reason', 'details', 'status', 'resolved_by', 'resolved_at'])]
 class Report extends Model
 {
     /** @use HasFactory<ReportFactory> */
@@ -64,6 +66,16 @@ class Report extends Model
     public function post(): BelongsTo
     {
         return $this->belongsTo(Post::class)->withTrashed();
+    }
+
+    /**
+     * Get the reported comment, when the report is about a comment rather than the post.
+     *
+     * @return BelongsTo<Comment, $this>
+     */
+    public function comment(): BelongsTo
+    {
+        return $this->belongsTo(Comment::class)->withTrashed();
     }
 
     /**

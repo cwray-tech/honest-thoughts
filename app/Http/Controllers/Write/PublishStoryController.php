@@ -18,7 +18,11 @@ class PublishStoryController extends Controller
      */
     public function store(PublishPostRequest $request, Post $post, PublishPost $publishPost): RedirectResponse
     {
-        $post = $publishPost->handle($post, $request->boolean('is_mature'));
+        $post = $publishPost->handle(
+            $post,
+            $request->boolean('is_mature'),
+            $request->boolean('comments_enabled', true),
+        );
 
         if (! $post->isPublished()) {
             Inertia::flash('toast', ['type' => 'info', 'message' => __('Your story is being held for review.')]);

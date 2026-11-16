@@ -15,7 +15,7 @@ class ReportPost
     public function handle(User $reporter, Post $post, ReportReason $reason, ?string $details = null): Report
     {
         return Report::firstOrCreate(
-            ['post_id' => $post->id, 'reporter_id' => $reporter->id],
+            ['post_id' => $post->id, 'comment_id' => null, 'reporter_id' => $reporter->id],
             ['reason' => $reason, 'details' => $details],
         );
     }

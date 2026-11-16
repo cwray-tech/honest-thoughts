@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
 import { Flag } from '@lucide/vue';
-import { ref } from 'vue';
+import { ref, useId } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,15 +15,21 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { store } from '@/routes/posts/reports';
 import type { SelectOption } from '@/types';
+import type { RouteFormDefinition } from '@/wayfinder';
 
-defineProps<{
-    postId: number;
-    reasons: SelectOption[];
-}>();
+withDefaults(
+    defineProps<{
+        action: RouteFormDefinition<'post'>;
+        reasons: SelectOption[];
+        title: string;
+        compact?: boolean;
+    }>(),
+    { compact: false },
+);
 
 const open = ref(false);
+const detailsId = useId();
 </script>
 
 <template>
@@ -32,26 +38,30 @@ const open = ref(false);
             <Button
                 variant="ghost"
                 size="sm"
-                class="text-muted-foreground"
+                :class="
+                    compact
+                        ? 'h-7 px-2 text-xs text-muted-foreground'
+                        : 'text-muted-foreground'
+                "
                 data-test="report-button"
             >
-                <Flag class="size-4" />
+                <Flag :class="compact ? 'size-3' : 'size-4'" />
                 Report
             </Button>
         </DialogTrigger>
 
         <DialogContent class="sm:max-w-md">
             <Form
-                v-bind="store.form(postId)"
+                v-bind="action"
                 :options="{ preserveScroll: true }"
                 class="grid gap-5"
                 v-slot="{ errors, processing }"
                 @success="open = false"
             >
                 <DialogHeader>
-                    <DialogTitle>Report this story</DialogTitle>
+                    <DialogTitle>{{ title }}</DialogTitle>
                     <DialogDescription>
-                        Reports go to moderators only. The author is never told
+                        Reports go to moderators only. The writer is never told
                         who reported them.
                     </DialogDescription>
                 </DialogHeader>
@@ -76,9 +86,9 @@ const open = ref(false);
                 </fieldset>
 
                 <div class="grid gap-2">
-                    <Label for="report-details">Details (optional)</Label>
+                    <Label :for="detailsId">Details (optional)</Label>
                     <textarea
-                        id="report-details"
+                        :id="detailsId"
                         name="details"
                         rows="3"
                         maxlength="1000"

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { PenLine } from '@lucide/vue';
+import { Eye, EyeOff, Pencil, PenLine, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -49,9 +50,7 @@ function formatDate(value: string | null): string {
 }
 
 function deleteStory(story: Draft): void {
-    if (window.confirm(`Delete “${story.title || 'Untitled'}”?`)) {
-        router.visit(destroy(story.id), { preserveScroll: true });
-    }
+    router.visit(destroy(story.id), { preserveScroll: true });
 }
 
 function unpublishStory(story: Draft): void {
@@ -63,7 +62,9 @@ function unpublishStory(story: Draft): void {
     <Head title="Your stories" />
 
     <div class="mx-auto w-full max-w-3xl px-4 py-8">
-        <div class="mb-6 flex items-start justify-between gap-4">
+        <div
+            class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+        >
             <Heading
                 title="Your stories"
                 description="Everything here is published under your pen name only."
@@ -108,11 +109,11 @@ function unpublishStory(story: Draft): void {
             <li
                 v-for="story in grouped[tab]"
                 :key="story.id"
-                class="flex items-start justify-between gap-4 py-5"
+                class="flex flex-col gap-3 py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
             >
                 <Link :href="edit(story.id)" class="group min-w-0 flex-1">
                     <h2
-                        class="truncate font-serif text-xl font-bold group-hover:underline"
+                        class="line-clamp-2 font-serif text-xl leading-snug font-bold break-words group-hover:underline"
                     >
                         {{ story.title || 'Untitled story' }}
                     </h2>
@@ -123,18 +124,23 @@ function unpublishStory(story: Draft): void {
                         {{ story.excerpt }}
                     </p>
                     <p
-                        class="mt-2 flex items-center gap-2 text-xs text-muted-foreground"
+                        class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
                     >
-                        <span v-if="story.published_at">
+                        <span
+                            v-if="story.published_at"
+                            class="whitespace-nowrap"
+                        >
                             Published {{ formatDate(story.published_at) }}
                         </span>
-                        <span v-else
-                            >Edited {{ formatDate(story.updated_at) }}</span
-                        >
-                        · {{ story.reading_time_minutes }} min read
-                        <Badge v-if="story.is_mature" variant="outline"
-                            >Mature</Badge
-                        >
+                        <span v-else class="whitespace-nowrap">
+                            Edited {{ formatDate(story.updated_at) }}
+                        </span>
+                        <span class="whitespace-nowrap">
+                            · {{ story.reading_time_minutes }} min read
+                        </span>
+                        <Badge v-if="story.is_mature" variant="outline">
+                            Mature
+                        </Badge>
                         <span
                             v-if="story.hidden_reason"
                             class="text-destructive"
@@ -144,7 +150,18 @@ function unpublishStory(story: Draft): void {
                     </p>
                 </Link>
 
-                <div class="flex shrink-0 items-center gap-1">
+                <div
+                    class="-ml-2.5 flex shrink-0 flex-wrap items-center gap-1 sm:ml-0"
+                >
+                    <Button as-child variant="ghost" size="sm">
+                        <Link
+                            :href="edit(story.id)"
+                            :aria-label="`Edit ${story.title || 'untitled story'}`"
+                        >
+                            <Pencil />
+                            Edit
+                        </Link>
+                    </Button>
                     <Button
                         v-if="
                             story.status === 'published' && page.props.auth.user
@@ -161,6 +178,7 @@ function unpublishStory(story: Draft): void {
                                 })
                             "
                         >
+                            <Eye />
                             View
                         </Link>
                     </Button>
@@ -170,16 +188,29 @@ function unpublishStory(story: Draft): void {
                         size="sm"
                         @click="unpublishStory(story)"
                     >
+                        <EyeOff />
                         Unpublish
                     </Button>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        class="text-destructive"
-                        @click="deleteStory(story)"
+                    <ConfirmDialog
+                        :title="`Delete “${story.title || 'Untitled story'}”?`"
+                        :description="
+                            story.status === 'published'
+                                ? 'This removes the story from your profile and the feed. Readers will no longer be able to open it.'
+                                : 'This draft will be removed from your stories.'
+                        "
+                        confirm-label="Delete story"
+                        @confirm="deleteStory(story)"
                     >
-                        Delete
-                    </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            class="text-destructive hover:text-destructive"
+                            data-test="delete-story"
+                        >
+                            <Trash2 />
+                            Delete
+                        </Button>
+                    </ConfirmDialog>
                 </div>
             </li>
         </ul>

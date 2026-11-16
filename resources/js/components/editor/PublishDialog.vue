@@ -22,6 +22,7 @@ const props = defineProps<{
     title: string;
     excerpt: string | null;
     isMature: boolean;
+    commentsEnabled: boolean;
     isPublished: boolean;
     beforePublish: () => Promise<void>;
 }>();
@@ -31,6 +32,7 @@ const preparing = ref(false);
 
 const form = useForm({
     is_mature: props.isMature,
+    comments_enabled: props.commentsEnabled,
 });
 
 /** The server may reject publishing because of the title or body, which are saved separately. */
@@ -101,6 +103,22 @@ async function submit(): Promise<void> {
                         Sexual content, graphic violence, self-harm or other
                         adult themes. Mature stories are only shown to signed in
                         readers who confirm they are 18 or older.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+                <Checkbox
+                    id="comments_enabled"
+                    v-model="form.comments_enabled"
+                    class="mt-0.5"
+                    data-test="comments-enabled"
+                />
+                <div class="grid gap-1">
+                    <Label for="comments_enabled">Allow responses</Label>
+                    <p class="text-sm text-muted-foreground">
+                        Signed in readers can comment and reply under their pen
+                        names.
                     </p>
                 </div>
             </div>

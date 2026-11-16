@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\AuthorResource;
 use App\Http\Resources\PostSummaryResource;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,7 +20,10 @@ class AuthorController extends Controller
         return Inertia::render('authors/Show', [
             'author' => AuthorResource::make($user),
             'posts' => Inertia::scroll(fn () => PostSummaryResource::collection(
-                $user->posts()->visibleTo($request->user())->paginate(12),
+                $user->posts()
+                    ->visibleTo($request->user())
+                    ->withCount(['reactions', 'comments' => fn (Builder $query) => $query->whereNull('hidden_at')])
+                    ->paginate(12),
             )),
         ]);
     }

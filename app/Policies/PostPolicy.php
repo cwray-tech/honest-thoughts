@@ -57,6 +57,30 @@ class PostPolicy
     }
 
     /**
+     * Determine whether the user can react to the post.
+     */
+    public function react(User $user, Post $post): bool
+    {
+        return $this->interact($user, $post);
+    }
+
+    /**
+     * Determine whether the user can comment on the post.
+     */
+    public function comment(User $user, Post $post): bool
+    {
+        return $this->interact($user, $post) && $post->comments_enabled;
+    }
+
+    /**
+     * Determine whether the user can interact with a published post they are allowed to read.
+     */
+    private function interact(User $user, Post $post): bool
+    {
+        return $post->isPublished() && $post->isReadableBy($user);
+    }
+
+    /**
      * Determine whether the given user wrote the post.
      */
     private function owns(?User $user, Post $post): bool
