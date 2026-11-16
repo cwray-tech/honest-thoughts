@@ -36,30 +36,65 @@ const user = computed(() => page.props.auth.user);
         <Heading
             variant="small"
             title="Profile"
-            description="Update your name and email address"
+            description="Your public pen name, username and bio"
         />
 
         <Form
+            v-if="user"
             v-bind="ProfileController.update.form()"
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="name">Pen name</Label>
                 <Input
                     id="name"
                     class="mt-1 block w-full"
                     name="name"
                     :default-value="user.name"
                     required
-                    autocomplete="name"
-                    placeholder="Full name"
+                    maxlength="60"
+                    autocomplete="off"
+                    placeholder="Pen name"
                 />
                 <InputError class="mt-2" :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="username">Username</Label>
+                <Input
+                    id="username"
+                    class="mt-1 block w-full"
+                    name="username"
+                    :default-value="user.username"
+                    required
+                    maxlength="30"
+                    autocomplete="off"
+                    placeholder="username"
+                />
+                <p class="text-xs text-muted-foreground">
+                    Your profile lives at /@{{ user.username }}. Changing it
+                    breaks existing links to your stories.
+                </p>
+                <InputError class="mt-2" :message="errors.username" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="bio">Bio</Label>
+                <textarea
+                    id="bio"
+                    name="bio"
+                    rows="3"
+                    maxlength="500"
+                    :value="user.bio ?? ''"
+                    class="mt-1 rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                    placeholder="A line or two about you — nothing that identifies you."
+                />
+                <InputError class="mt-2" :message="errors.bio" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="email">Email address (private)</Label>
                 <Input
                     id="email"
                     type="email"
@@ -70,6 +105,9 @@ const user = computed(() => page.props.auth.user);
                     autocomplete="username"
                     placeholder="Email address"
                 />
+                <p class="text-xs text-muted-foreground">
+                    Never shown to readers.
+                </p>
                 <InputError class="mt-2" :message="errors.email" />
             </div>
 

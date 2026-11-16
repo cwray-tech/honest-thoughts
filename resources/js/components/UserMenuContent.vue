@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { LogOut, Settings } from '@lucide/vue';
+import {
+    BookOpen,
+    LogOut,
+    NotebookPen,
+    Settings,
+    ShieldCheck,
+    User as UserIcon,
+} from '@lucide/vue';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -8,7 +15,9 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import UserInfo from '@/components/UserInfo.vue';
-import { logout } from '@/routes';
+import { dashboard, home, logout } from '@/routes';
+import { index as reportsIndex } from '@/routes/admin/reports';
+import { show as authorShow } from '@/routes/authors';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
 
@@ -31,6 +40,33 @@ defineProps<Props>();
     </DropdownMenuLabel>
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
+        <DropdownMenuItem :as-child="true">
+            <Link class="block w-full cursor-pointer" :href="home()">
+                <BookOpen class="mr-2 h-4 w-4" />
+                Read
+            </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem :as-child="true">
+            <Link class="block w-full cursor-pointer" :href="dashboard()">
+                <NotebookPen class="mr-2 h-4 w-4" />
+                Your stories
+            </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem :as-child="true">
+            <Link
+                class="block w-full cursor-pointer"
+                :href="authorShow(user.username)"
+            >
+                <UserIcon class="mr-2 h-4 w-4" />
+                Public profile
+            </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem v-if="user.is_admin" :as-child="true">
+            <Link class="block w-full cursor-pointer" :href="reportsIndex()">
+                <ShieldCheck class="mr-2 h-4 w-4" />
+                Moderation
+            </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem :as-child="true">
             <Link class="block w-full cursor-pointer" :href="edit()" prefetch>
                 <Settings class="mr-2 h-4 w-4" />

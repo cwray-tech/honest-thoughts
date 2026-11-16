@@ -16,8 +16,9 @@ defineProps<{
 
 defineOptions({
     layout: {
-        title: 'Create an account',
-        description: 'Enter your details below to create your account',
+        title: 'Choose your pen name',
+        description:
+            'Readers only ever see your pen name. Your email stays private.',
     },
 });
 </script>
@@ -33,18 +34,41 @@ defineOptions({
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="name">Pen name</Label>
                 <Input
                     id="name"
                     type="text"
                     required
                     v-focus
                     :tabindex="1"
-                    autocomplete="name"
+                    autocomplete="off"
                     name="name"
-                    placeholder="Full name"
+                    maxlength="60"
+                    placeholder="e.g. Quiet Fox"
                 />
+                <p class="text-xs text-muted-foreground">
+                    Don't use your real name.
+                </p>
                 <InputError :message="errors.name" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="username">Username</Label>
+                <div class="flex items-center gap-1">
+                    <span class="text-sm text-muted-foreground">@</span>
+                    <Input
+                        id="username"
+                        type="text"
+                        required
+                        :tabindex="1"
+                        autocomplete="off"
+                        name="username"
+                        maxlength="30"
+                        pattern="[a-z0-9_]+"
+                        placeholder="quietfox"
+                    />
+                </div>
+                <InputError :message="errors.username" />
             </div>
 
             <div class="grid gap-2">
@@ -58,6 +82,9 @@ defineOptions({
                     name="email"
                     placeholder="email@example.com"
                 />
+                <p class="text-xs text-muted-foreground">
+                    Private. Used only to sign in and recover your account.
+                </p>
                 <InputError :message="errors.email" />
             </div>
 

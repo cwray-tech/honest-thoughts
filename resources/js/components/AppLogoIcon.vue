@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
+import { useId } from 'vue';
 
 defineOptions({
     inheritAttrs: false,
@@ -10,20 +11,40 @@ type Props = {
 };
 
 defineProps<Props>();
+
+/**
+ * The quote marks are cut out of the bubble, so the logo takes the current
+ * text colour and shows whatever is behind it through the quotes.
+ */
+const maskId = `logo-quotes-${useId()}`;
 </script>
 
 <template>
     <svg
         xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 40 42"
+        viewBox="0 0 64 64"
+        role="img"
+        aria-label="Honest Thoughts"
         :class="className"
         v-bind="$attrs"
     >
+        <mask :id="maskId">
+            <rect width="64" height="64" fill="white" />
+            <g fill="black">
+                <circle cx="24" cy="33" r="6" />
+                <path
+                    d="M18.3 31.6C18.3 24.6 21.8 19.7 27.6 16.9l1.4 2.4c-3.7 2.4-5.4 5.1-5.4 7.9Z"
+                />
+                <circle cx="40" cy="33" r="6" />
+                <path
+                    d="M34.3 31.6C34.3 24.6 37.8 19.7 43.6 16.9l1.4 2.4c-3.7 2.4-5.4 5.1-5.4 7.9Z"
+                />
+            </g>
+        </mask>
         <path
             fill="currentColor"
-            fill-rule="evenodd"
-            clip-rule="evenodd"
-            d="M17.2 5.633 8.6.855 0 5.633v26.51l16.2 9 16.2-9v-8.442l7.6-4.223V9.856l-8.6-4.777-8.6 4.777V18.3l-5.6 3.111V5.633ZM38 18.301l-5.6 3.11v-6.157l5.6-3.11V18.3Zm-1.06-7.856-5.54 3.078-5.54-3.079 5.54-3.078 5.54 3.079ZM24.8 18.3v-6.157l5.6 3.111v6.158L24.8 18.3Zm-1 1.732 5.54 3.078-13.14 7.302-5.54-3.078 13.14-7.3v-.002Zm-16.2 7.89 7.6 4.222V38.3L2 30.966V7.92l5.6 3.111v16.892ZM8.6 9.3 3.06 6.222 8.6 3.143l5.54 3.08L8.6 9.3Zm21.8 15.51-13.2 7.334V38.3l13.2-7.334v-6.156ZM9.6 11.034l5.6-3.11v14.6l-5.6 3.11v-14.6Z"
+            :mask="`url(#${maskId})`"
+            d="M20 7h24c7.7 0 14 6.3 14 14v12c0 7.7-6.3 14-14 14H27.5l-11.2 9.2c-1.3 1.1-3.3.1-3.1-1.6l.9-8.2C9.6 44 6 38.9 6 33V21C6 13.3 12.3 7 20 7Z"
         />
     </svg>
 </template>

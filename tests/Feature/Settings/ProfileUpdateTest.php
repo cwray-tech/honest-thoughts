@@ -19,6 +19,7 @@ test('profile information can be updated', function () {
         ->actingAs($user)
         ->patch(route('profile.update'), [
             'name' => 'Test User',
+            'username' => $user->username,
             'email' => 'test@example.com',
         ]);
 
@@ -40,6 +41,7 @@ test('email is stored in lowercase so the user can still log in', function () {
         ->actingAs($user)
         ->patch(route('profile.update'), [
             'name' => 'Test User',
+            'username' => $user->username,
             'email' => 'Test@Example.com',
         ])
         ->assertSessionHasNoErrors();
@@ -66,6 +68,7 @@ test('email must be unique regardless of case', function () {
         ->from(route('profile.edit'))
         ->patch(route('profile.update'), [
             'name' => 'Test User',
+            'username' => $user->username,
             'email' => 'Taken@Example.com',
         ]);
 
@@ -81,6 +84,7 @@ test('email verification status is unchanged when the email address is unchanged
         ->actingAs($user)
         ->patch(route('profile.update'), [
             'name' => 'Test User',
+            'username' => $user->username,
             'email' => $user->email,
         ]);
 
@@ -123,4 +127,38 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('pen name, username and bio can be updated', function () {
+    $user = User::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => 'Night Owl',
+            'username' => 'NightOwl_42',
+            'bio' => 'Writes after midnight.',
+            'email' => $user->email,
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    expect($user->refresh())
+        ->name->toBe('Night Owl')
+        ->username->toBe('nightowl_42')
+        ->bio->toBe('Writes after midnight.');
+});
+
+test('username must be unique', function () {
+    User::factory()->create(['username' => 'taken']);
+    $user = User::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => 'Night Owl',
+            'username' => 'taken',
+            'email' => $user->email,
+        ])
+        ->assertSessionHasErrors(['username' => 'The username has already been taken.']);
 });

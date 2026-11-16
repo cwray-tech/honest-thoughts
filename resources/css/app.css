@@ -8,6 +8,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+    --font-serif:
+        Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+
     --font-sans:
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
@@ -139,5 +142,75 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+/*
+ * Long-form story typography, shared by the published story page and the editor
+ * so what an author sees while writing is what readers get.
+ */
+@layer components {
+    .story-content {
+        @apply font-serif text-[1.2rem] leading-[1.75] text-foreground/90;
+
+        & > * + * {
+            @apply mt-6;
+        }
+
+        & h2 {
+            @apply mt-10 font-sans text-2xl leading-tight font-bold text-foreground;
+        }
+
+        & h3 {
+            @apply mt-8 font-sans text-xl leading-snug font-semibold text-foreground;
+        }
+
+        & a {
+            @apply underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground;
+        }
+
+        & blockquote {
+            @apply border-l-[3px] border-foreground pl-5 italic;
+        }
+
+        & ul {
+            @apply list-disc pl-7;
+        }
+
+        & ol {
+            @apply list-decimal pl-7;
+        }
+
+        & li + li {
+            @apply mt-2;
+        }
+
+        & li > p {
+            @apply m-0;
+        }
+
+        & code {
+            @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em];
+        }
+
+        & pre {
+            @apply overflow-x-auto rounded-md bg-muted p-4 text-sm leading-relaxed;
+
+            & code {
+                @apply bg-transparent p-0;
+            }
+        }
+
+        & hr {
+            @apply mx-auto my-10 w-24 border-0 text-center before:tracking-[1em] before:text-foreground/60 before:content-['···'];
+        }
+    }
+
+    .story-editor .ProseMirror {
+        @apply min-h-[50vh] outline-none;
+
+        & p.is-editor-empty:first-child::before {
+            @apply pointer-events-none float-left h-0 text-muted-foreground content-[attr(data-placeholder)];
+        }
     }
 }
