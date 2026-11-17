@@ -19,6 +19,8 @@ class AuthorController extends Controller
     {
         return Inertia::render('authors/Show', [
             'author' => AuthorResource::make($user),
+            'followersCount' => fn (): int => $user->followers()->count(),
+            'follow' => fn (): ?array => $request->user()?->followStateFor($user),
             'posts' => Inertia::scroll(fn () => PostSummaryResource::collection(
                 $user->posts()
                     ->visibleTo($request->user())

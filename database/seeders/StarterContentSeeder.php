@@ -8,7 +8,9 @@ use App\Actions\Posts\RenderPostBody;
 use App\Actions\Reactions\ReactToPost;
 use App\Enums\PostStatus;
 use App\Enums\ReactionType;
+use App\Jobs\NotifyFollowersOfNewStory;
 use App\Models\Comment;
+use App\Models\Follow;
 use App\Models\Post;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -42,6 +44,8 @@ class StarterContentSeeder extends Seeder
             $author['username'] => $this->penName($author['name'], $author['username'], $author['bio']),
         ]);
 
+        $published = collect();
+
         foreach ($authors as $author) {
             foreach ($author['stories'] as $story) {
                 $post = $this->story($pens[$author['username']], $story['title'], $story['body'], $story['days_ago']);
@@ -52,6 +56,32 @@ class StarterContentSeeder extends Seeder
 
                 $this->comments($post, $pens, $story['comments'] ?? []);
                 $this->reactions($post, $pens);
+                $published->push($post);
+            }
+        }
+
+        $this->follows($pens->values());
+
+        $published->sortByDesc('published_at')->unique('user_id')->each(
+            fn (Post $post) => (new NotifyFollowersOfNewStory($post))->handle(),
+        );
+    }
+
+    /**
+     * Have each pen name follow the next three, with notifications on for the first.
+     *
+     * @param  Collection<int, User>  $pens
+     */
+    private function follows(Collection $pens): void
+    {
+        foreach ($pens as $index => $follower) {
+            foreach (range(1, 3) as $offset) {
+                $author = $pens[($index + $offset) % $pens->count()];
+
+                Follow::firstOrCreate(
+                    ['follower_id' => $follower->id, 'author_id' => $author->id],
+                    ['notify' => $offset === 1],
+                );
             }
         }
     }

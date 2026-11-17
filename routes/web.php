@@ -4,7 +4,11 @@ use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentReportController;
 use App\Http\Controllers\FeedController;
+use App\Http\Controllers\FollowController;
+use App\Http\Controllers\FollowingController;
+use App\Http\Controllers\FollowNotificationController;
 use App\Http\Controllers\MatureContentController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ReactionController;
 use App\Http\Controllers\ReportController;
@@ -33,6 +37,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('comments/{comment}/reports', [CommentReportController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('comments.reports.store');
+
+    Route::get('following', FollowingController::class)->name('following');
+    Route::post('@{user:username}/follow', [FollowController::class, 'store'])
+        ->middleware('throttle:30,1')
+        ->name('authors.follow.store');
+    Route::delete('@{user:username}/follow', [FollowController::class, 'destroy'])->name('authors.follow.destroy');
+    Route::put('@{user:username}/follow/notifications', [FollowNotificationController::class, 'update'])
+        ->middleware('throttle:30,1')
+        ->name('authors.follow.notifications.update');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])
+        ->whereUuid('notification')
+        ->name('notifications.read');
 });
 
 require __DIR__.'/write.php';

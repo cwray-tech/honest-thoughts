@@ -81,3 +81,25 @@ export type SelectOption = {
     value: string;
     label: string;
 };
+
+export type FollowState = {
+    following: boolean;
+    notify: boolean;
+};
+
+export type FollowedAuthor = Author & {
+    follow: FollowState;
+};
+
+export type StoryNotification = {
+    id: string;
+    data: {
+        post_id: number;
+        title: string;
+        excerpt: string | null;
+        slug: string;
+        author: Pick<Author, 'name' | 'username'>;
+    };
+    read_at: string | null;
+    created_at: string | null;
+};

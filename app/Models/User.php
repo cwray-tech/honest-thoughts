@@ -7,7 +7,9 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -75,6 +77,52 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class);
+    }
+
+    /**
+     * Get the authors this user follows.
+     *
+     * @return BelongsToMany<User, $this, Pivot, 'follow'>
+     */
+    public function following(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'follows', 'follower_id', 'author_id')
+            ->as('follow')
+            ->withPivot('notify')
+            ->withTimestamps();
+    }
+
+    /**
+     * Get the readers who follow this user.
+     *
+     * @return BelongsToMany<User, $this, Pivot, 'follow'>
+     */
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'follows', 'author_id', 'follower_id')
+            ->as('follow')
+            ->withPivot('notify')
+            ->withTimestamps();
+    }
+
+    /**
+     * Describe whether this user follows the given author, for the follow button.
+     * Returns null when there is nothing to show, such as on the user's own profile.
+     *
+     * @return array{following: bool, notify: bool}|null
+     */
+    public function followStateFor(User $author): ?array
+    {
+        if ($this->is($author)) {
+            return null;
+        }
+
+        $follow = Follow::where('follower_id', $this->id)->where('author_id', $author->id)->first();
+
+        return [
+            'following' => $follow !== null,
+            'notify' => $follow->notify ?? false,
+        ];
     }
 
     /**

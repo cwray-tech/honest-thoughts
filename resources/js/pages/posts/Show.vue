@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import FollowButton from '@/components/follow/FollowButton.vue';
 import ReportDialog from '@/components/ReportDialog.vue';
 import CommentSection from '@/components/story/CommentSection.vue';
 import ReactionBar from '@/components/story/ReactionBar.vue';
@@ -12,6 +13,7 @@ import { store as reportPost } from '@/routes/posts/reports';
 import { edit } from '@/routes/write';
 import type {
     Comment,
+    FollowState,
     Paginated,
     Post,
     ReactionOption,
@@ -31,6 +33,7 @@ const props = defineProps<{
     reactionTypes: ReactionOption[];
     comments: Paginated<Comment>;
     reportReasons: SelectOption[];
+    follow: FollowState | null;
 }>();
 
 const page = usePage();
@@ -76,7 +79,15 @@ const publishedOn = props.post.published_at
                 >
                     {{ post.author.name }}
                 </Link>
-                <span>· {{ post.reading_time_minutes }} min read</span>
+                <FollowButton
+                    v-if="!isAuthor"
+                    :username="post.author.username"
+                    :author-name="post.author.name"
+                    :state="follow"
+                    :signed-in="signedIn"
+                    compact
+                />
+                <span>{{ post.reading_time_minutes }} min read</span>
                 <span v-if="publishedOn">· {{ publishedOn }}</span>
                 <Badge v-if="post.is_mature" variant="outline">Mature</Badge>
 
