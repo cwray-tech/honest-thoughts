@@ -41,6 +41,7 @@ class PostController extends Controller
         return Inertia::render('posts/Show', [
             'post' => PostResource::make($post),
             'isAuthor' => $viewer?->id === $post->user_id,
+            'follow' => fn (): ?array => $viewer?->followStateFor($user),
             'canReport' => $viewer !== null && Gate::allows('report', $post),
             'canReact' => $viewer !== null && Gate::allows('react', $post),
             'canComment' => $viewer !== null && Gate::allows('comment', $post),

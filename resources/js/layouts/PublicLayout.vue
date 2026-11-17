@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { PenLine } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import NotificationBell from '@/components/NotificationBell.vue';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -57,6 +58,8 @@ const user = computed(() => page.props.auth.user);
                                 Write
                             </Link>
                         </Button>
+
+                        <NotificationBell />
 
                         <DropdownMenu>
                             <DropdownMenuTrigger as-child>

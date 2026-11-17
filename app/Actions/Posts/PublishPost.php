@@ -4,6 +4,7 @@ namespace App\Actions\Posts;
 
 use App\Contracts\ContentModerator;
 use App\Enums\PostStatus;
+use App\Jobs\NotifyFollowersOfNewStory;
 use App\Models\Post;
 use Illuminate\Validation\ValidationException;
 
@@ -43,8 +44,14 @@ class PublishPost
             $post->status = PostStatus::Published;
         }
 
+        $isFirstPublish = $post->published_at === null && $post->status === PostStatus::Published;
+
         $post->published_at ??= now();
         $post->save();
+
+        if ($isFirstPublish) {
+            NotifyFollowersOfNewStory::dispatch($post)->afterCommit();
+        }
 
         return $post;
     }

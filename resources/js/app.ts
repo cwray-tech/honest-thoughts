@@ -15,6 +15,8 @@ void createInertiaApp({
             case name === 'write/Edit':
                 return null;
             case name === 'Feed' ||
+                name === 'Following' ||
+                name === 'Notifications' ||
                 name === 'MatureContent' ||
                 name.startsWith('posts/') ||
                 name.startsWith('authors/'):

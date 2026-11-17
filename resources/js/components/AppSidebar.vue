@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, NotebookPen, ShieldCheck } from '@lucide/vue';
+import { Bell, BookOpen, NotebookPen, ShieldCheck, Users } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -14,8 +14,9 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard, home } from '@/routes';
+import { dashboard, following, home } from '@/routes';
 import { index as reportsIndex } from '@/routes/admin/reports';
+import { index as notificationsIndex } from '@/routes/notifications';
 import type { NavItem } from '@/types';
 
 const page = usePage();
@@ -30,6 +31,18 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Read',
         href: home(),
         icon: BookOpen,
+    },
+    {
+        title: 'Following',
+        href: following(),
+        icon: Users,
+    },
+    {
+        title: page.props.notifications.unread_count
+            ? `Notifications (${page.props.notifications.unread_count})`
+            : 'Notifications',
+        href: notificationsIndex(),
+        icon: Bell,
     },
     ...(page.props.auth.user?.is_admin
         ? [
