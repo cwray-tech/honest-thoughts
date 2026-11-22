@@ -26,6 +26,7 @@ class DraftResource extends JsonResource
             'slug' => $this->slug,
             'body' => $this->body,
             'excerpt' => $this->excerpt,
+            'share_quote' => $this->share_quote,
             'is_mature' => $this->is_mature,
             'comments_enabled' => $this->comments_enabled,
             'status' => $this->status,

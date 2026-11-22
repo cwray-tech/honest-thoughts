@@ -12,6 +12,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ReactionController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ShareImageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', FeedController::class)->name('home');
@@ -59,6 +60,9 @@ require __DIR__.'/admin.php';
 require __DIR__.'/settings.php';
 
 Route::get('@{user:username}', [AuthorController::class, 'show'])->name('authors.show');
+Route::get('@{user:username}/{post:slug}/share-image.png', ShareImageController::class)
+    ->scopeBindings()
+    ->name('posts.share-image');
 Route::get('@{user:username}/{post:slug}', [PostController::class, 'show'])
     ->scopeBindings()
     ->name('posts.show');

@@ -168,6 +168,7 @@ function unpublishStory(story: Draft): void {
                         :story-id="story.id"
                         :title="story.title"
                         :excerpt="story.excerpt"
+                        :share-quote="story.share_quote"
                         :is-mature="story.is_mature"
                         :comments-enabled="story.comments_enabled"
                         :is-published="false"

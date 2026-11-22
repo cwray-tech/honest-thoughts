@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $title
  * @property string $slug
  * @property string|null $excerpt
+ * @property string|null $share_quote
  * @property array<string, mixed>|null $body
  * @property string|null $body_html
  * @property int $reading_time_minutes
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $deleted_at
  * @property-read User $author
  */
-#[Fillable(['title', 'slug', 'excerpt', 'body', 'body_html', 'reading_time_minutes', 'is_mature', 'comments_enabled', 'status', 'published_at', 'hidden_at', 'hidden_reason'])]
+#[Fillable(['title', 'slug', 'excerpt', 'share_quote', 'body', 'body_html', 'reading_time_minutes', 'is_mature', 'comments_enabled', 'status', 'published_at', 'hidden_at', 'hidden_reason'])]
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */

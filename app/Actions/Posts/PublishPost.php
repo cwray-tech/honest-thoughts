@@ -15,9 +15,11 @@ class PublishPost
     /**
      * Publish a post, applying the author's mature label and the moderator's verdict.
      *
+     * The share quote, when given, replaces the title on the story's link preview image.
+     *
      * @throws ValidationException
      */
-    public function handle(Post $post, bool $isMature, bool $commentsEnabled = true): Post
+    public function handle(Post $post, bool $isMature, bool $commentsEnabled = true, ?string $shareQuote = null): Post
     {
         if ($post->title === '') {
             throw ValidationException::withMessages(['title' => __('Give your story a title before publishing.')]);
@@ -29,6 +31,7 @@ class PublishPost
 
         $post->is_mature = $isMature;
         $post->comments_enabled = $commentsEnabled;
+        $post->share_quote = $shareQuote;
 
         $verdict = $this->moderator->moderate($post);
 

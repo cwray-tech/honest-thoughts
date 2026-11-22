@@ -57,6 +57,22 @@
             <link rel="apple-touch-startup-image" href="/splash/apple-splash-{{ $imageWidth }}x{{ $imageHeight }}.png" media="(device-width: {{ $deviceWidth }}px) and (device-height: {{ $deviceHeight }}px) and (-webkit-device-pixel-ratio: {{ $pixelRatio }}) and (orientation: portrait)">
         @endforeach
 
+        {{-- Link previews for shared stories: crawlers don't run JavaScript, so these are rendered on the server --}}
+        @isset($openGraph)
+            <meta property="og:type" content="article">
+            <meta property="og:site_name" content="{{ config('app.name') }}">
+            <meta property="og:title" content="{{ $openGraph['title'] }}">
+            @if ($openGraph['description'])
+                <meta property="og:description" content="{{ $openGraph['description'] }}">
+            @endif
+            <meta property="og:url" content="{{ $openGraph['url'] }}">
+            <meta property="og:image" content="{{ $openGraph['image'] }}">
+            <meta property="og:image:width" content="{{ \App\Actions\Posts\RenderShareImage::WIDTH }}">
+            <meta property="og:image:height" content="{{ \App\Actions\Posts\RenderShareImage::HEIGHT }}">
+            <meta name="twitter:card" content="summary_large_image">
+            <meta name="twitter:image" content="{{ $openGraph['image'] }}">
+        @endisset
+
         @fonts
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])

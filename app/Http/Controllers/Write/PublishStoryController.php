@@ -22,6 +22,7 @@ class PublishStoryController extends Controller
             $post,
             $request->boolean('is_mature'),
             $request->boolean('comments_enabled', true),
+            $request->string('share_quote')->squish()->toString() ?: null,
         );
 
         if (! $post->isPublished()) {

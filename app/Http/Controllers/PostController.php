@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Posts\RenderShareImage;
 use App\Enums\ReactionType;
 use App\Enums\ReportReason;
 use App\Http\Resources\AuthorResource;
@@ -58,7 +59,30 @@ class PostController extends Controller
                 'value' => $reason->value,
                 'label' => $reason->label(),
             ]),
-        ]);
+        ])->withViewData('openGraph', $this->openGraph($user, $post));
+    }
+
+    /**
+     * The Open Graph tags for link previews, only for stories anyone may read.
+     *
+     * @return array{title: string, description: string|null, url: string, image: string}|null
+     */
+    private function openGraph(User $user, Post $post): ?array
+    {
+        if (! $post->isReadableBy(null)) {
+            return null;
+        }
+
+        return [
+            'title' => $post->title,
+            'description' => $post->excerpt,
+            'url' => route('posts.show', [$user, $post]),
+            'image' => route('posts.share-image', [
+                $user,
+                $post,
+                'v' => substr(md5(RenderShareImage::VERSION.'|'.$post->title.'|'.$post->share_quote), 0, 8),
+            ]),
+        ];
     }
 
     /**

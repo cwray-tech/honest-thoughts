@@ -21,6 +21,7 @@ const props = defineProps<{
     storyId: number;
     title: string;
     excerpt: string | null;
+    shareQuote: string | null;
     isMature: boolean;
     commentsEnabled: boolean;
     isPublished: boolean;
@@ -30,12 +31,14 @@ const props = defineProps<{
 
 const matureId = useId();
 const commentsId = useId();
+const shareQuoteId = useId();
 const open = ref(false);
 const preparing = ref(false);
 
 const form = useForm({
     is_mature: props.isMature,
     comments_enabled: props.commentsEnabled,
+    share_quote: props.shareQuote ?? '',
 });
 
 /** The server may reject publishing because of the title or body, which are saved separately. */
@@ -126,6 +129,24 @@ async function submit(): Promise<void> {
                         names.
                     </p>
                 </div>
+            </div>
+
+            <div class="grid gap-2">
+                <Label :for="shareQuoteId">Key quote (optional)</Label>
+                <textarea
+                    :id="shareQuoteId"
+                    v-model="form.share_quote"
+                    rows="3"
+                    maxlength="280"
+                    placeholder="A line from your story to feature when it's shared"
+                    class="rounded-md border border-input bg-transparent px-3 py-2 font-serif text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                    data-test="share-quote"
+                />
+                <p class="text-sm text-muted-foreground">
+                    Shown on the image people see when your story is shared.
+                    Leave it empty to show the title instead.
+                </p>
+                <InputError :message="form.errors.share_quote" />
             </div>
 
             <InputError :message="publishErrors.title" />

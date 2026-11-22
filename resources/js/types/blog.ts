@@ -64,6 +64,7 @@ export type Draft = {
     slug: string;
     body: JSONContent | null;
     excerpt: string | null;
+    share_quote: string | null;
     is_mature: boolean;
     comments_enabled: boolean;
     status: PostStatus;

@@ -151,6 +151,7 @@ const user = computed(() => page.props.auth.user);
                         :story-id="story.id"
                         :title="http.title"
                         :excerpt="excerpt"
+                        :share-quote="story.share_quote"
                         :is-mature="story.is_mature"
                         :comments-enabled="story.comments_enabled"
                         :is-published="isPublished"
