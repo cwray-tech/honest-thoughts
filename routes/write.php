@@ -4,7 +4,7 @@ use App\Http\Controllers\Write\PublishStoryController;
 use App\Http\Controllers\Write\StoryController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('write', [StoryController::class, 'index'])->name('dashboard');
     Route::post('write', [StoryController::class, 'store'])->name('write.store');
     Route::get('write/{post}/edit', [StoryController::class, 'edit'])->name('write.edit');

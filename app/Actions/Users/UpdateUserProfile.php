@@ -18,10 +18,6 @@ class UpdateUserProfile
             'email' => $email,
         ]);
 
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
-
         $user->save();
 
         return $user;

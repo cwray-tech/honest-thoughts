@@ -21,7 +21,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('mature-content', [MatureContentController::class, 'store'])->name('mature-content.store');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::post('posts/{post}/reports', [ReportController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('posts.reports.store');
