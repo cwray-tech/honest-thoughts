@@ -50,7 +50,15 @@ class RenderShareImage
      */
     public function handle(Post $post): string
     {
-        return $this->render($this->headline($post), $this->siteAddress())
+        return $this->forHeadline($this->headline($post));
+    }
+
+    /**
+     * Render a share image leading with any headline, e.g. the site's own pitch.
+     */
+    public function forHeadline(string $headline): string
+    {
+        return $this->render($headline, $this->siteAddress())
             ->encodeUsingMediaType('image/png')
             ->toString();
     }

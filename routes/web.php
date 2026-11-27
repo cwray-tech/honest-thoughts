@@ -13,9 +13,11 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\ReactionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShareImageController;
+use App\Http\Controllers\SiteShareImageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', FeedController::class)->name('home');
+Route::get('share-image.png', SiteShareImageController::class)->name('share-image');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('mature-content', [MatureContentController::class, 'show'])->name('mature-content.show');

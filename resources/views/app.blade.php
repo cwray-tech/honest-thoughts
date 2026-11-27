@@ -57,21 +57,33 @@
             <link rel="apple-touch-startup-image" href="/splash/apple-splash-{{ $imageWidth }}x{{ $imageHeight }}.png" media="(device-width: {{ $deviceWidth }}px) and (device-height: {{ $deviceHeight }}px) and (-webkit-device-pixel-ratio: {{ $pixelRatio }}) and (orientation: portrait)">
         @endforeach
 
-        {{-- Link previews for shared stories: crawlers don't run JavaScript, so these are rendered on the server --}}
-        @isset($openGraph)
-            <meta property="og:type" content="article">
-            <meta property="og:site_name" content="{{ config('app.name') }}">
-            <meta property="og:title" content="{{ $openGraph['title'] }}">
-            @if ($openGraph['description'])
-                <meta property="og:description" content="{{ $openGraph['description'] }}">
-            @endif
-            <meta property="og:url" content="{{ $openGraph['url'] }}">
-            <meta property="og:image" content="{{ $openGraph['image'] }}">
-            <meta property="og:image:width" content="{{ \App\Actions\Posts\RenderShareImage::WIDTH }}">
-            <meta property="og:image:height" content="{{ \App\Actions\Posts\RenderShareImage::HEIGHT }}">
-            <meta name="twitter:card" content="summary_large_image">
-            <meta name="twitter:image" content="{{ $openGraph['image'] }}">
-        @endisset
+        {{--
+            Description and link previews: crawlers don't run JavaScript, so these are rendered here on the server.
+            Pages can pass their own 'openGraph' view data (stories, author profiles); every other page uses the site's.
+        --}}
+        @php
+            $openGraph = array_merge([
+                'type' => 'website',
+                'title' => config('app.name'),
+                'url' => url()->current(),
+                'image' => route('share-image'),
+            ], array_filter($openGraph ?? []));
+            $openGraph['description'] ??= config('app.description');
+        @endphp
+        <meta name="description" content="{{ $openGraph['description'] }}">
+        <link rel="canonical" href="{{ $openGraph['url'] }}">
+        <meta property="og:type" content="{{ $openGraph['type'] }}">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
+        <meta property="og:title" content="{{ $openGraph['title'] }}">
+        <meta property="og:description" content="{{ $openGraph['description'] }}">
+        <meta property="og:url" content="{{ $openGraph['url'] }}">
+        <meta property="og:image" content="{{ $openGraph['image'] }}">
+        <meta property="og:image:width" content="{{ \App\Actions\Posts\RenderShareImage::WIDTH }}">
+        <meta property="og:image:height" content="{{ \App\Actions\Posts\RenderShareImage::HEIGHT }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $openGraph['title'] }}">
+        <meta name="twitter:description" content="{{ $openGraph['description'] }}">
+        <meta name="twitter:image" content="{{ $openGraph['image'] }}">
 
         @fonts
 
