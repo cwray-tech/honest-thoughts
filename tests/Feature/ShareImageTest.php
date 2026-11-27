@@ -2,6 +2,7 @@
 
 use App\Actions\Posts\RenderShareImage;
 use App\Models\Post;
+use App\Models\User;
 
 describe('share image', function () {
     test('is a 1200 by 630 PNG for a published story', function () {
@@ -52,12 +53,55 @@ describe('story page link preview tags', function () {
             ->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
     });
 
-    test('are left out for mature stories', function () {
+    test('fall back to the site preview for mature stories', function () {
         $post = Post::factory()->published()->mature()->create();
 
         $this->get(route('posts.show', [$post->author, $post]))
             ->assertOk()
-            ->assertDontSee('og:image', false);
+            ->assertDontSee(route('posts.share-image', [$post->author, $post]), false)
+            ->assertDontSee('content="'.e($post->title).'"', false)
+            ->assertSee('<meta property="og:image" content="'.e(route('share-image')).'">', false);
+    });
+});
+
+describe('site link preview tags', function () {
+    test('describe the home page', function () {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('<meta name="description" content="'.e(config('app.description')).'">', false)
+            ->assertSee('<meta property="og:type" content="website">', false)
+            ->assertSee('<meta property="og:title" content="'.e(config('app.name')).'">', false)
+            ->assertSee('<meta property="og:image" content="'.e(route('share-image')).'">', false)
+            ->assertSee('<link rel="canonical" href="'.e(route('home')).'">', false);
+    });
+
+    test('describe an author with their bio', function () {
+        $author = User::factory()->create(['bio' => 'I write about   leaving the city.']);
+
+        $this->get(route('authors.show', $author))
+            ->assertOk()
+            ->assertSee('<meta property="og:type" content="profile">', false)
+            ->assertSee('<meta property="og:title" content="'.e($author->name).'">', false)
+            ->assertSee('<meta name="description" content="I write about leaving the city.">', false);
+    });
+
+    test('use the story excerpt as the description', function () {
+        $post = Post::factory()->published()->create();
+
+        $this->get(route('posts.show', [$post->author, $post]))
+            ->assertOk()
+            ->assertSee('<meta property="og:type" content="article">', false)
+            ->assertSee('<meta name="description" content="'.e($post->excerpt ?: config('app.description')).'">', false);
+    });
+
+    test('point to a 1200 by 630 site image', function () {
+        $response = $this->get(route('share-image'))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+
+        expect(getimagesizefromstring($response->getContent()))
+            ->{0}->toBe(1200)
+            ->{1}->toBe(630);
     });
 });
 

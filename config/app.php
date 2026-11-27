@@ -17,6 +17,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Description
+    |--------------------------------------------------------------------------
+    |
+    | The one-line pitch used for the meta description and in link previews
+    | when a page has no description of its own.
+    |
+    */
+
+    'description' => env('APP_DESCRIPTION', 'Write honestly under a pen name. Readers see your words, never who you are.'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

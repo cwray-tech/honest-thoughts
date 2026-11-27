@@ -65,7 +65,7 @@ class PostController extends Controller
     /**
      * The Open Graph tags for link previews, only for stories anyone may read.
      *
-     * @return array{title: string, description: string|null, url: string, image: string}|null
+     * @return array{type: string, title: string, description: string|null, url: string, image: string}|null
      */
     private function openGraph(User $user, Post $post): ?array
     {
@@ -74,6 +74,7 @@ class PostController extends Controller
         }
 
         return [
+            'type' => 'article',
             'title' => $post->title,
             'description' => $post->excerpt,
             'url' => route('posts.show', [$user, $post]),

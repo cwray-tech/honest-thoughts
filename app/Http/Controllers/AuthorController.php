@@ -7,6 +7,7 @@ use App\Http\Resources\PostSummaryResource;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,6 +28,10 @@ class AuthorController extends Controller
                     ->withCount(['reactions', 'comments' => fn (Builder $query) => $query->whereNull('hidden_at')])
                     ->paginate(12),
             )),
+        ])->withViewData('openGraph', [
+            'type' => 'profile',
+            'title' => $user->name,
+            'description' => Str::limit(Str::squish((string) $user->bio), 200) ?: "Stories by {$user->name} on ".config('app.name').'.',
         ]);
     }
 }
