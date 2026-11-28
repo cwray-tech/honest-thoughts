@@ -43,9 +43,13 @@ return [
     | requests to have a field named 'email'. If the application uses
     | another name for the field you may define it below as needed.
     |
+    | Users may sign in with either their email address or their username,
+    | so the login form submits a generic "login" field which is resolved
+    | to a user in the FortifyServiceProvider's authentication callback.
+    |
     */
 
-    'username' => 'email',
+    'username' => 'login',
 
     'email' => 'email',
 
