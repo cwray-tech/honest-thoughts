@@ -95,6 +95,12 @@ function unpublishStory(story: Draft): void {
             </button>
         </div>
 
+        <p v-if="tab === 'drafts'" class="mb-2 text-sm text-muted-foreground">
+            Drafts are private. Only you can see them, and you never have to
+            publish one. Draft previews are hidden here; open a draft to read
+            it.
+        </p>
+
         <p
             v-if="grouped[tab].length === 0"
             class="py-12 text-center text-muted-foreground"
@@ -119,7 +125,7 @@ function unpublishStory(story: Draft): void {
                         {{ story.title || 'Untitled story' }}
                     </h2>
                     <p
-                        v-if="story.excerpt"
+                        v-if="story.excerpt && story.status !== 'draft'"
                         class="mt-1 line-clamp-2 text-sm text-muted-foreground"
                     >
                         {{ story.excerpt }}
