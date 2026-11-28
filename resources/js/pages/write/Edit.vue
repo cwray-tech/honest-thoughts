@@ -107,7 +107,7 @@ const user = computed(() => page.props.auth.user);
 </script>
 
 <template>
-    <Head :title="story.title || 'New story'" />
+    <Head title="Write" />
 
     <div class="min-h-screen bg-background">
         <header
