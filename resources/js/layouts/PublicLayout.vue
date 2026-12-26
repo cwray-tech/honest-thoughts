@@ -103,7 +103,15 @@ const user = computed(() => page.props.auth.user);
         <footer
             class="border-t border-border/60 py-8 text-center text-sm text-muted-foreground"
         >
-            Write honestly. Your name stays yours.
+            <p>Write honestly. Your name stays yours.</p>
+            <a
+                href="https://github.com/cwray-tech/unsign"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-2 inline-block underline underline-offset-4 hover:text-foreground"
+            >
+                GitHub
+            </a>
         </footer>
 
         <Toaster />
