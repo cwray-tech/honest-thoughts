@@ -1,5 +1,4 @@
 import inertia from '@inertiajs/vite';
-import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
@@ -10,7 +9,7 @@ export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
-            refresh: true,
+            refresh: ['resources/views/**'],
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
@@ -27,9 +26,6 @@ export default defineConfig({
                 },
             },
         }),
-        wayfinder({
-            formVariants: true,
-        }),
     ]),
     server: {
         watch: {
@@ -38,7 +34,8 @@ export default defineConfig({
                 '**/.claude/**',
                 '**/.cursor/**',
                 '**/.junie/**',
-                '**/vendor/**',
+                '**/target/**',
+                '**/storage/**',
             ],
         },
     },
@@ -68,9 +65,16 @@ export default defineConfig({
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
             '.github/**',
-            'composer.json',
+            '.agents/**',
+            'AGENTS.md',
+            'Cargo.toml',
+            'target/**',
+            'tests/fixtures/**',
+            'resources/js/actions/**',
             'resources/js/components/ui/*',
-            'resources/views/mail/*',
+            'resources/js/routes/**',
+            'resources/js/wayfinder/**',
+            'resources/views/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],
