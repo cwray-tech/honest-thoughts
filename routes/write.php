@@ -9,7 +9,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('write', [StoryController::class, 'store'])->name('write.store');
     Route::get('write/{post}/edit', [StoryController::class, 'edit'])->name('write.edit');
     Route::patch('write/{post}', [StoryController::class, 'update'])
-        ->middleware('throttle:120,1')
+        ->middleware('throttle:120,1,autosave')
         ->name('write.update');
     Route::delete('write/{post}', [StoryController::class, 'destroy'])->name('write.destroy');
 
