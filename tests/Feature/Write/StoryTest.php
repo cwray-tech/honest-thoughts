@@ -54,6 +54,31 @@ test('autosave stores the title and the rendered body', function () {
         ->slug->toStartWith('a-confession-');
 });
 
+test('autosave keeps the spaces around formatted words', function () {
+    $post = Post::factory()->blank()->create();
+    $body = [
+        'type' => 'doc',
+        'content' => [[
+            'type' => 'paragraph',
+            'content' => [
+                ['type' => 'text', 'text' => 'I '],
+                ['type' => 'text', 'text' => 'really', 'marks' => [['type' => 'bold']]],
+                ['type' => 'text', 'text' => ' '],
+                ['type' => 'text', 'text' => 'mean', 'marks' => [['type' => 'italic']]],
+                ['type' => 'text', 'text' => ' it'],
+            ],
+        ]],
+    ];
+
+    $this->actingAs($post->author)
+        ->patchJson(route('write.update', $post), ['body' => $body])
+        ->assertOk();
+
+    expect($post->refresh())
+        ->body->toBe($body)
+        ->body_html->toBe('<p>I <strong>really</strong> <em>mean</em> it</p>');
+});
+
 test('autosave keeps the slug of a story that has been published', function () {
     $post = Post::factory()->published()->create(['slug' => 'original-slug']);
 
