@@ -12,6 +12,8 @@ use crate::http::middleware::ensure_user_is_admin::ensure_user_is_admin;
 pub fn routes(route: &mut Router) {
     route.get("/", feed::index);
     route.get("/share-image.png", share_images::site);
+    route.inertia("/privacy", "legal/Privacy");
+    route.inertia("/terms", "legal/Terms");
 
     route.middleware(Authenticate).group(|route| {
         route
