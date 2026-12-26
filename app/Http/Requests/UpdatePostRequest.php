@@ -10,6 +10,11 @@ class UpdatePostRequest extends FormRequest
     private const int MAX_BODY_BYTES = 512_000;
 
     /**
+     * MySQL stores at most 100 levels of nested JSON and counts the innermost value as a level, which PHP does not.
+     */
+    private const int MAX_BODY_DEPTH = 99;
+
+    /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
@@ -31,7 +36,11 @@ class UpdatePostRequest extends FormRequest
                 'nullable',
                 'array',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (strlen((string) json_encode($value)) > self::MAX_BODY_BYTES) {
+                    $json = json_encode($value, depth: self::MAX_BODY_DEPTH);
+
+                    if ($json === false && json_last_error() === JSON_ERROR_DEPTH) {
+                        $fail(__('This story has too many quotes or lists inside each other to save.'));
+                    } elseif (strlen((string) $json) > self::MAX_BODY_BYTES) {
                         $fail(__('This story is too long to save.'));
                     }
                 },
