@@ -97,6 +97,29 @@ test('autosave rejects a body that is not a tiptap document', function () {
         ->assertJsonValidationErrors('body.type');
 });
 
+test('autosave refuses a body nested deeper than MySQL can store', function () {
+    $post = Post::factory()->blank()->create();
+    $nestedQuotes = function (int $levels): array {
+        $content = [];
+
+        for ($level = 0; $level < $levels; $level++) {
+            $content = [['type' => 'blockquote', 'content' => $content]];
+        }
+
+        return ['type' => 'doc', 'content' => $content];
+    };
+
+    $this->actingAs($post->author)
+        ->patchJson(route('write.update', $post), ['body' => $nestedQuotes(48)])
+        ->assertOk();
+
+    $this->actingAs($post->author)
+        ->patchJson(route('write.update', $post), ['body' => $nestedQuotes(49)])
+        ->assertJsonValidationErrors(['body' => 'too many quotes or lists inside each other']);
+
+    expect($post->refresh()->body)->toBe($nestedQuotes(48));
+});
+
 test('authors cannot open or change another author\'s story', function () {
     $post = Post::factory()->create();
     $intruder = User::factory()->create();
