@@ -26,28 +26,28 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::post('posts/{post}/reports', [ReportController::class, 'store'])
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:10,1,reports')
         ->name('posts.reports.store');
 
     Route::put('posts/{post}/reaction', [ReactionController::class, 'update'])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:60,1,reactions')
         ->name('posts.reaction.update');
 
     Route::post('posts/{post}/comments', [CommentController::class, 'store'])
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:10,1,comments')
         ->name('posts.comments.store');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
     Route::post('comments/{comment}/reports', [CommentReportController::class, 'store'])
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:10,1,reports')
         ->name('comments.reports.store');
 
     Route::get('following', FollowingController::class)->name('following');
     Route::post('@{user:username}/follow', [FollowController::class, 'store'])
-        ->middleware('throttle:30,1')
+        ->middleware('throttle:30,1,follows')
         ->name('authors.follow.store');
     Route::delete('@{user:username}/follow', [FollowController::class, 'destroy'])->name('authors.follow.destroy');
     Route::put('@{user:username}/follow/notifications', [FollowNotificationController::class, 'update'])
-        ->middleware('throttle:30,1')
+        ->middleware('throttle:30,1,follows')
         ->name('authors.follow.notifications.update');
 
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
