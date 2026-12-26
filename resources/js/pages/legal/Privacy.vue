@@ -38,8 +38,9 @@ import { terms } from '@/routes';
             </li>
             <li>
                 <strong>What you do here:</strong> reactions, the authors you
-                follow, notifications, reports you send, and when you confirmed
-                that you are 18 or older to see mature stories.
+                follow, notifications, reports you send, the page you last
+                opened in long stories you haven't finished, and when you
+                confirmed that you are 18 or older to see mature stories.
             </li>
         </ul>
         <p>
@@ -62,7 +63,8 @@ import { terms } from '@/routes';
             </li>
             <li>
                 <strong>Not shown to other users:</strong> your email address,
-                your drafts and the list of authors you follow.
+                your drafts, the list of authors you follow and your place in
+                the stories you're reading.
             </li>
             <li>
                 <strong>Moderators:</strong> they see reported stories and
@@ -118,8 +120,10 @@ import { terms } from '@/routes';
         <p>
             We use cookies only to make the site work: to keep you signed in, to
             protect forms, and to remember your theme and layout. Your browser
-            also keeps your theme in its local storage. If you choose "Remember
-            me", that cookie lasts up to 400 days, or until you sign out.
+            also keeps your theme in its local storage and, if you read without
+            signing in, the page you last opened in long stories you haven't
+            finished. We don't receive that list. If you choose "Remember me",
+            that cookie lasts up to 400 days, or until you sign out.
         </p>
 
         <h2>How long we keep it</h2>
@@ -134,9 +138,13 @@ import { terms } from '@/routes';
                 your account.
             </li>
             <li>
+                We keep your place in a long story until you reach its end or
+                remove it from "Continue reading".
+            </li>
+            <li>
                 When you delete your account, your profile, stories, drafts,
-                comments, reactions, follows and reports are deleted. Replies to
-                your comments go with them.
+                comments, reactions, follows, reports and saved reading places
+                are deleted. Replies to your comments go with them.
             </li>
             <li>
                 Notifications already sent to your followers stay in their
