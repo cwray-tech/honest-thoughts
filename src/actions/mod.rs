@@ -4,6 +4,8 @@ pub mod fortify;
 pub mod notifications;
 pub mod posts;
 pub mod reactions;
+pub mod reading_places;
 pub mod reports;
 pub mod share_images;
 pub mod stories;
+pub mod story_pages;

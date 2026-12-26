@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { useIntersectionObserver } from '@vueuse/core';
+import { computed, useTemplateRef } from 'vue';
 import FollowButton from '@/components/follow/FollowButton.vue';
 import ReportDialog from '@/components/ReportDialog.vue';
 import CommentSection from '@/components/story/CommentSection.vue';
 import ReactionBar from '@/components/story/ReactionBar.vue';
 import ShareButton from '@/components/story/ShareButton.vue';
+import StoryPageNav from '@/components/story/StoryPageNav.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { RESPOND_ID, useReadingPlace } from '@/composables/useReadingPlace';
 import { show as authorProfile } from '@/routes/authors';
+import { show as showPost } from '@/routes/posts';
+import { show as showPage } from '@/routes/posts/pages';
 import { store as reportPost } from '@/routes/posts/reports';
 import { edit } from '@/routes/write';
 import type {
@@ -27,11 +32,14 @@ const props = defineProps<{
     canReport: boolean;
     canReact: boolean;
     canComment: boolean;
+    canKeepPlace: boolean;
+    pageToContinue: number | null;
     commentsEnabled: boolean;
     commentsCount: number;
-    reactions: ReactionSummary;
-    reactionTypes: ReactionOption[];
-    comments: Paginated<Comment>;
+    /** Readers respond on the last page, so the earlier ones don't get these. */
+    reactions?: ReactionSummary;
+    reactionTypes?: ReactionOption[];
+    comments?: Paginated<Comment>;
     reportReasons: SelectOption[];
     follow: FollowState | null;
 }>();
@@ -44,10 +52,38 @@ const publishedOn = props.post.published_at
           new Date(props.post.published_at),
       )
     : null;
+
+const isPaged = props.post.pages_count > 1;
+const isLastPage = props.post.page === props.post.pages_count;
+const title =
+    props.post.page > 1
+        ? `${props.post.title} (page ${props.post.page} of ${props.post.pages_count})`
+        : props.post.title;
+
+/** Shared links to a long story start at its beginning, not at the page that is open. */
+const sharedPath = isPaged
+    ? showPost.url({ user: props.post.author.username, post: props.post.slug })
+    : undefined;
+
+const { pageToContinue: savedPage, finish } = useReadingPlace(props.post, {
+    signedIn: signedIn.value,
+    canKeepPlace: props.canKeepPlace,
+    pageToContinue: props.pageToContinue,
+});
+
+const { stop: stopWatchingEnd } = useIntersectionObserver(
+    useTemplateRef<HTMLElement>('end'),
+    ([end]) => {
+        if (end?.isIntersecting) {
+            stopWatchingEnd();
+            finish();
+        }
+    },
+);
 </script>
 
 <template>
-    <Head :title="post.title">
+    <Head :title="title">
         <meta
             v-if="post.is_mature"
             head-key="rating"
@@ -59,7 +95,12 @@ const publishedOn = props.post.published_at
     <article class="mx-auto w-full max-w-[44rem] px-4 pt-12 pb-24">
         <header class="mb-10">
             <h1
-                class="font-serif text-4xl leading-tight font-bold tracking-tight sm:text-5xl"
+                class="font-serif leading-tight font-bold tracking-tight"
+                :class="
+                    post.page === 1
+                        ? 'text-4xl sm:text-5xl'
+                        : 'text-2xl sm:text-3xl'
+                "
             >
                 {{ post.title }}
             </h1>
@@ -94,7 +135,11 @@ const publishedOn = props.post.published_at
                     >
                         <Link :href="edit(post.id)">Edit</Link>
                     </Button>
-                    <ShareButton :title="post.title" :text="post.excerpt" />
+                    <ShareButton
+                        :title="post.title"
+                        :text="post.excerpt"
+                        :path="sharedPath"
+                    />
                     <ReportDialog
                         v-if="canReport"
                         :action="reportPost.form(post.id)"
@@ -105,12 +150,54 @@ const publishedOn = props.post.published_at
             </div>
         </header>
 
+        <div
+            v-if="savedPage"
+            class="mb-10 flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted/50 p-4 text-sm"
+            data-test="continue-story"
+        >
+            <span class="text-muted-foreground">
+                You were on page {{ savedPage }} of {{ post.pages_count }}.
+            </span>
+            <Button as-child size="sm" class="rounded-full">
+                <Link
+                    :href="
+                        showPage({
+                            user: post.author.username,
+                            post: post.slug,
+                            page: savedPage,
+                        })
+                    "
+                >
+                    Continue from page {{ savedPage }}
+                </Link>
+            </Button>
+        </div>
+
+        <p
+            v-if="isPaged"
+            id="story-page-heading"
+            tabindex="-1"
+            class="mb-6 text-sm text-muted-foreground outline-none"
+        >
+            Page {{ post.page }} of {{ post.pages_count }}
+        </p>
+
         <!-- body_html is rendered server-side from a whitelisted Tiptap schema. -->
         <div class="story-content" v-html="post.body_html" />
+        <div v-if="isPaged && isLastPage" ref="end" />
+
+        <StoryPageNav
+            v-if="isPaged"
+            :post="post"
+            :comments-count="commentsCount"
+            :comments-enabled="commentsEnabled"
+        />
 
         <div
-            v-if="post.status === 'published'"
-            class="mt-12 flex flex-wrap items-center justify-between gap-4 border-y py-4"
+            v-if="post.status === 'published' && reactions && reactionTypes"
+            :id="RESPOND_ID"
+            tabindex="-1"
+            class="mt-12 flex scroll-mt-24 flex-wrap items-center justify-between gap-4 border-y py-4 outline-none"
         >
             <ReactionBar
                 :post-id="post.id"
@@ -119,11 +206,15 @@ const publishedOn = props.post.published_at
                 :can-react="canReact"
                 :signed-in="signedIn"
             />
-            <ShareButton :title="post.title" :text="post.excerpt" />
+            <ShareButton
+                :title="post.title"
+                :text="post.excerpt"
+                :path="sharedPath"
+            />
         </div>
 
         <CommentSection
-            v-if="post.status === 'published'"
+            v-if="post.status === 'published' && comments"
             :post-id="post.id"
             :comments="comments"
             :comments-count="commentsCount"

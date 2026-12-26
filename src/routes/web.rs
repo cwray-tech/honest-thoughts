@@ -4,8 +4,8 @@ use laravel::prelude::*;
 use laravel_fortify::RequirePassword;
 
 use crate::http::handlers::{
-    authors, comments, feed, follows, mature_content, notifications, posts, profile, publications, reactions, reports,
-    security, share_images, write,
+    authors, comments, feed, follows, mature_content, notifications, posts, profile, publications, reactions,
+    reading_places, reports, security, share_images, story_pages, write,
 };
 use crate::http::middleware::ensure_user_is_admin::ensure_user_is_admin;
 
@@ -61,6 +61,12 @@ pub fn routes(route: &mut Router) {
             .put("/posts/{post}/reaction", reactions::update)
             .middleware(Throttle::per_minute(60).bucket("reactions"));
 
+        route.get("/reading", reading_places::index);
+        route
+            .put("/posts/{post}/reading-place", reading_places::update)
+            .middleware(Throttle::per_minute(60).bucket("reading-places"));
+        route.delete("/posts/{post}/reading-place", reading_places::destroy);
+
         route.get("/notifications", notifications::index);
         route.post("/notifications/read-all", notifications::read_all);
         route.post("/notifications/{notification}/read", notifications::read);
@@ -79,6 +85,7 @@ pub fn routes(route: &mut Router) {
 
     route.get("/@{user:username}", authors::show);
     route.get("/@{user:username}/{post:slug}/share-image.png", share_images::show);
+    route.get("/@{user:username}/{post:slug}/{page}", story_pages::show);
     route.get("/@{user:username}/{post:slug}", posts::show);
 
     route.fallback(async || laravel::abort(404));

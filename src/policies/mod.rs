@@ -40,6 +40,11 @@ impl PostPolicy {
         allow_if(post, is_open_to(user, post))
     }
 
+    /// Whether the story remembers which page the user has open.
+    pub fn keep_place(user: &User, post: &Post) -> Access {
+        allow_if(post, is_open_to(user, post))
+    }
+
     pub fn comment(user: &User, post: &Post) -> Access {
         allow_if(post, is_open_to(user, post) && post.comments_enabled)
     }

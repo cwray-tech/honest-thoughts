@@ -54,8 +54,17 @@ export type Comment = {
 
 export type Post = PostSummary & {
     author: Author;
+    /** Only this page of the story. */
     body_html: string | null;
+    page: number;
+    pages_count: number;
     status: PostStatus;
+};
+
+export type ReadingPlace = {
+    post: PostSummary & { author: Author };
+    page: number;
+    pages_count: number;
 };
 
 export type Draft = {

@@ -15,12 +15,14 @@ import type { Draft } from '@/types';
 
 const props = defineProps<{
     story: Draft;
+    pageStarts: number[];
 }>();
 
 type SaveResponse = {
     slug: string;
     excerpt: string | null;
     saved_at: string;
+    page_starts: number[];
 };
 
 type SaveStatus = 'saved' | 'unsaved' | 'saving' | 'error';
@@ -37,8 +39,10 @@ const http = useHttp<{ title: string; body: JSONContent | null }, SaveResponse>(
 
 const excerpt = ref(props.story.excerpt);
 const slug = ref(props.story.slug);
+const pageStarts = ref(props.pageStarts);
 const status = ref<SaveStatus>('saved');
 let saveAgainWhenDone = false;
+let bodyChanges = 0;
 
 const { textarea: titleInput, input: title } = useTextareaAutosize({
     input: props.story.title,
@@ -62,11 +66,18 @@ async function save(): Promise<void> {
     }
 
     status.value = 'saving';
+    const savedChanges = bodyChanges;
 
     try {
         const response = await http.patch(update.url(props.story.id));
         excerpt.value = response.excerpt;
         slug.value = response.slug;
+
+        // Page starts count blocks, so they only fit the story that was saved...
+        if (savedChanges === bodyChanges) {
+            pageStarts.value = response.page_starts;
+        }
+
         status.value = saveAgainWhenDone ? 'unsaved' : 'saved';
     } catch {
         status.value = 'error';
@@ -93,6 +104,7 @@ watch(title, (value) => {
 
 function updateBody(content: JSONContent): void {
     http.body = content;
+    bodyChanges++;
     markChanged();
 }
 
@@ -186,6 +198,7 @@ const user = computed(() => page.props.auth.user);
             <PostEditor
                 ref="editor"
                 :content="story.body"
+                :page-starts="pageStarts"
                 @update="updateBody"
             />
         </main>

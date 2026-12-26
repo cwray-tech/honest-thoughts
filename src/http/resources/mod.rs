@@ -3,8 +3,9 @@ use laravel::time::Timestamp;
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::actions::story_pages::StoryPages;
 use crate::models::{
-    Comment, Follow, FollowState, Notification, PenName, Post, PostStatus, Report, StoryPublished, User,
+    Comment, Follow, FollowState, Notification, PenName, Post, PostStatus, ReadingPlace, Report, StoryPublished, User,
 };
 use crate::policies::CommentPolicy;
 
@@ -93,20 +94,45 @@ impl PostSummaryResource {
     }
 }
 
+/// One page of a story. Its `body_html` leaves out the other pages.
 #[derive(Serialize)]
 pub struct PostResource {
     #[serde(flatten)]
     summary: PostSummaryResource,
     body_html: Option<String>,
+    page: usize,
+    pages_count: usize,
     status: PostStatus,
 }
 
 impl PostResource {
-    pub fn new(post: &Post, author: &User) -> Self {
+    pub fn new(post: &Post, author: &User, pages: &StoryPages<'_>, page: usize) -> Self {
         Self {
             summary: PostSummaryResource::new(post, author),
-            body_html: post.body_html.clone(),
+            body_html: pages.html(page),
+            page,
+            pages_count: pages.count(),
             status: post.status,
+        }
+    }
+}
+
+/// A story in the reader's own list of stories they are in the middle of.
+#[derive(Serialize)]
+pub struct ReadingPlaceResource {
+    post: PostSummaryResource,
+    page: usize,
+    pages_count: usize,
+}
+
+impl From<&ReadingPlace> for ReadingPlaceResource {
+    fn from(place: &ReadingPlace) -> Self {
+        let pages = StoryPages::of(&place.post);
+
+        Self {
+            post: PostSummaryResource::new(&place.post, &place.post.author),
+            page: pages.nearest_to(place.page as usize),
+            pages_count: pages.count(),
         }
     }
 }
