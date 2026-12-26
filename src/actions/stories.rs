@@ -20,7 +20,7 @@ pub struct RenderedStory {
 /// Only the nodes and marks matched below produce tags, and only the attributes written here are
 /// output, so everything else a client submits is dropped. Text and attribute values are escaped.
 pub fn render(document: Option<&Value>) -> RenderedStory {
-    let nodes = document.map(children).unwrap_or_default();
+    let nodes = blocks(document);
 
     if nodes.is_empty() {
         return RenderedStory {
@@ -32,16 +32,46 @@ pub fn render(document: Option<&Value>) -> RenderedStory {
     }
 
     let text = plain_text(nodes);
-    let text = text.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\0' | '\x0B'));
+    let text = trim(&text);
     let word_count = count_words(text);
     let minutes = word_count.div_ceil(WORDS_PER_MINUTE).max(1);
 
     RenderedStory {
-        html: render_nodes(nodes, true),
+        html: render_blocks(nodes),
         excerpt: (!text.is_empty()).then(|| excerpt(text)),
         reading_time_minutes: u16::try_from(minutes).unwrap_or(u16::MAX),
         word_count,
     }
+}
+
+/// The document's top-level blocks: paragraphs, headings, lists, quotes and so on.
+pub fn blocks(document: Option<&Value>) -> &[Value] {
+    document.map(children).unwrap_or_default()
+}
+
+pub fn render_blocks(blocks: &[Value]) -> String {
+    render_nodes(blocks, true)
+}
+
+pub fn excerpt_of(blocks: &[Value]) -> Option<String> {
+    let text = plain_text(blocks);
+    let text = trim(&text);
+
+    (!text.is_empty()).then(|| excerpt(text))
+}
+
+/// The block's length in words of any language. Chinese and Japanese don't put spaces between
+/// words, so two of their characters count as one word.
+pub fn reading_length(block: &Value) -> usize {
+    let text = plain_text(std::slice::from_ref(block));
+
+    text.split_whitespace()
+        .map(|word| {
+            let wide_characters = word.chars().filter(|c| display_width(*c) == 2).count();
+
+            wide_characters.div_ceil(2).max(1)
+        })
+        .sum()
 }
 
 fn children(node: &Value) -> &[Value] {
@@ -209,6 +239,10 @@ fn plain_text(nodes: &[Value]) -> String {
         .collect();
 
     texts.join("\n\n")
+}
+
+fn trim(text: &str) -> &str {
+    text.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\0' | '\x0B'))
 }
 
 /// Counts words as PHP's `str_word_count` does: runs of ASCII letters, apostrophes, and hyphens.

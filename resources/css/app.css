@@ -206,6 +206,10 @@
         }
     }
 
+    .story-page-mark {
+        @apply flex items-center gap-3 font-sans text-xs text-muted-foreground select-none before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border;
+    }
+
     .story-editor .ProseMirror {
         @apply min-h-[50vh] outline-none;
 

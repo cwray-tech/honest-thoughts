@@ -4,6 +4,8 @@ use laravel::validation::{InvalidInput, Sometimes};
 use serde_json::{Value, json};
 
 use crate::actions::posts::{self, Changes};
+use crate::actions::stories;
+use crate::actions::story_pages::page_starts;
 use crate::http::resources::DraftResource;
 use crate::models::{Post, User};
 use crate::policies::PostPolicy;
@@ -38,7 +40,10 @@ pub async fn edit(user: Authenticated<User>, post: Post) -> laravel::Result<Page
 
     Ok(inertia::render(
         "write/Edit",
-        props! { story => DraftResource::from(post) },
+        props! {
+            pageStarts => page_starts(stories::blocks(post.body.as_ref())),
+            story => DraftResource::from(post),
+        },
     ))
 }
 
@@ -101,6 +106,7 @@ pub async fn update(mut post: Post, Valid(input): Valid<UpdateStory>) -> laravel
         "slug": post.slug,
         "excerpt": post.excerpt,
         "saved_at": post.updated_at,
+        "page_starts": page_starts(stories::blocks(post.body.as_ref())),
     })))
 }
 

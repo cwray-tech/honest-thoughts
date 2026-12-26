@@ -19,11 +19,14 @@ import {
     SquareCode,
     Strikethrough,
 } from '@lucide/vue';
-import { onBeforeUnmount, ref } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import EditorButton from '@/components/editor/EditorButton.vue';
+import { PageBreaks, showPageBreaks } from '@/components/editor/pageBreaks';
 
 const props = defineProps<{
     content: JSONContent | null;
+    /** The index of each page's first block, for the story as it is now. */
+    pageStarts: number[];
 }>();
 
 const emit = defineEmits<{
@@ -48,6 +51,7 @@ const editor = useEditor({
         Placeholder.configure({
             placeholder: 'Tell your story…',
         }),
+        PageBreaks,
     ],
     editorProps: {
         attributes: {
@@ -57,6 +61,16 @@ const editor = useEditor({
     },
     onUpdate: ({ editor }) => emit('update', editor.getJSON()),
 });
+
+watch(
+    [editor, () => props.pageStarts],
+    ([editor, pageStarts]) => {
+        if (editor) {
+            showPageBreaks(editor, pageStarts);
+        }
+    },
+    { immediate: true, flush: 'post' },
+);
 
 function setLink(): void {
     if (!editor.value) {

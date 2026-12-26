@@ -1,17 +1,25 @@
 use std::collections::BTreeMap;
 
+use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::actions::share_images;
-use crate::http::handlers::share_images as images;
+use crate::actions::story_pages::StoryPages;
+use crate::actions::{reading_places, share_images};
+use crate::http::handlers::{share_images as images, story_pages};
 use crate::http::resources::{AuthorResource, CommentResource, PostResource};
 use crate::models::{Comment, FollowState, Post, Reaction, ReactionType, ReportReason, User};
 use crate::policies::PostPolicy;
 
 /// A story, or the mature content gate when the reader has not opted in.
 pub async fn show(author: User, post: Post, request: Request) -> laravel::Result<Page> {
+    open_at(1, author, post, request).await
+}
+
+/// Opens the story at one of its pages. Readers respond on the last page, once they have read it
+/// all, so the comments and their spoilers stay off the earlier ones.
+pub async fn open_at(page: usize, author: User, post: Post, request: Request) -> laravel::Result<Page> {
     let viewer: Option<User> = request.user().await?;
 
     if !PostPolicy::view(viewer.as_ref(), &post) {
@@ -25,25 +33,44 @@ pub async fn show(author: User, post: Post, request: Request) -> laravel::Result
         ));
     }
 
-    let (can_report, can_react, can_comment) = match &viewer {
+    let pages = StoryPages::of(&post);
+    laravel::abort_if(!pages.has(page), 404)?;
+    let is_last_page = page == pages.count();
+
+    let (can_report, can_react, can_comment, can_keep_place) = match &viewer {
         Some(viewer) => (
             viewer.can(PostPolicy::report, &post).await?,
             viewer.can(PostPolicy::react, &post).await?,
             viewer.can(PostPolicy::comment, &post).await?,
+            viewer.can(PostPolicy::keep_place, &post).await?,
         ),
-        None => (false, false, false),
+        None => (false, false, false, false),
     };
     let post_id = post.id;
     let author_id = author.id;
     let viewer_id = viewer.as_ref().map(|viewer| viewer.id);
-    let open_graph = open_graph(&author, &post)?;
+    let page_to_continue = match &viewer {
+        Some(viewer) if page == 1 && pages.count() > 1 => reading_places::page_to_continue(viewer, &post).await?,
+        _ => None,
+    };
+    let title = if page == 1 {
+        post.title.clone()
+    } else {
+        format!("{} (page {page} of {})", post.title, pages.count())
+    };
+    // The same title that the page sets in the browser, for crawlers...
+    head::merge(Head::new().exact_title(format!("{title} - {}", laravel::config().app.name)));
+    let open_graph = open_graph(&author, &post, &pages, page, &title)?;
+    let post_resource = PostResource::new(&post, &author, &pages, page);
     let reaction_types =
         ReactionType::ALL.map(|(value, label, emoji)| json!({ "value": value, "label": label, "emoji": emoji }));
 
     Ok(inertia::render(
         "posts/Show",
         props! {
-            post => PostResource::new(&post, &author),
+            post => post_resource,
+            pageToContinue => page_to_continue,
+            canKeepPlace => can_keep_place,
             isAuthor => post.is_owned_by(viewer.as_ref()),
             follow => inertia::lazy(async move || FollowState::between(viewer_id, author_id).await),
             canReport => can_report,
@@ -53,6 +80,7 @@ pub async fn show(author: User, post: Post, request: Request) -> laravel::Result
             commentsCount => inertia::lazy(async move || {
                 Comment::query().filter(Comment::post_id.eq(post_id) & Comment::is_visible()).count().await
             }),
+            if is_last_page {
             reactions => inertia::lazy(async move || reaction_summary(post_id, viewer_id).await),
             comments => inertia::scroll_with(async move || {
                 let threads = Comment::query()
@@ -69,6 +97,7 @@ pub async fn show(author: User, post: Post, request: Request) -> laravel::Result
                 Ok::<_, laravel::Error>(threads.map(|thread| CommentResource::thread(&thread, &post, viewer.as_ref())))
             }),
             reactionTypes => reaction_types,
+            }
             reportReasons => ReportReason::ALL.map(|reason| json!({ "value": reason, "label": reason.label() })),
         },
     )
@@ -89,18 +118,29 @@ async fn reaction_summary(post_id: i64, viewer_id: Option<i64>) -> laravel::Resu
 }
 
 /// The Open Graph tags for link previews, only for stories anyone may read.
-fn open_graph(author: &User, post: &Post) -> laravel::Result<Option<Value>> {
+fn open_graph(
+    author: &User,
+    post: &Post,
+    pages: &StoryPages<'_>,
+    page: usize,
+    title: &str,
+) -> laravel::Result<Option<Value>> {
     if !post.is_readable_by(None) {
         return Ok(None);
     }
 
     let image = route!(images::show, author, post)?;
+    let url = if page == 1 {
+        route!(self::show, author, post)?
+    } else {
+        route!(story_pages::show, author, post, page)?
+    };
 
     Ok(Some(json!({
         "type": "article",
-        "title": post.title,
-        "description": post.excerpt,
-        "url": route!(self::show, author, post)?.to_string(),
+        "title": title,
+        "description": pages.excerpt(page),
+        "url": url.to_string(),
         "image": format!("{image}?v={}", share_images::version_of(post)),
     })))
 }

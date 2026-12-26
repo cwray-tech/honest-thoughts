@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import {
+    Bookmark,
     BookOpen,
     LogOut,
     NotebookPen,
@@ -20,6 +21,7 @@ import { dashboard, following, home, logout } from '@/routes';
 import { index as reportsIndex } from '@/routes/admin/reports';
 import { show as authorShow } from '@/routes/authors';
 import { edit } from '@/routes/profile';
+import { index as readingIndex } from '@/routes/reading';
 import type { User } from '@/types';
 
 type Props = {
@@ -45,6 +47,12 @@ defineProps<Props>();
             <Link class="block w-full cursor-pointer" :href="home()">
                 <BookOpen class="mr-2 h-4 w-4" />
                 Read
+            </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem :as-child="true">
+            <Link class="block w-full cursor-pointer" :href="readingIndex()">
+                <Bookmark class="mr-2 h-4 w-4" />
+                Continue reading
             </Link>
         </DropdownMenuItem>
         <DropdownMenuItem :as-child="true">

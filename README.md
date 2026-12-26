@@ -17,6 +17,7 @@ A place to write under a pen name. Readers see your words, never who you are.
 
 - **Write** in an editor that saves as you type. Drafts stay private until you publish them.
 - **Read** without an account. Email addresses are never shown to anyone.
+- **Turn pages** in long stories, which are split for you, and pick up where you left off.
 - **Respond** with comments, replies and reactions, or let authors turn comments off.
 - **Follow** authors and choose which ones notify you about new stories.
 - **Share** stories with a preview image made from the title or a quote you pick.
