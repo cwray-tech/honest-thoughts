@@ -24,7 +24,7 @@ const maskId = `logo-quotes-${useId()}`;
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 64 64"
         role="img"
-        aria-label="Honest Thoughts"
+        aria-label="Unsign"
         :class="className"
         v-bind="$attrs"
     >

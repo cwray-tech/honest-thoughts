@@ -61,7 +61,7 @@ pub fn headline(title: &str, share_quote: Option<&str>) -> String {
     }
 }
 
-/// The site's address without its scheme, e.g. "honestthoughts.com".
+/// The site's address without its scheme, e.g. "unsign.live".
 pub fn site_address(app_url: &str) -> &str {
     let address = app_url.split_once("://").map_or(app_url, |(_, rest)| rest);
     let host = address.split(['/', ':', '?', '#']).next().unwrap_or(address);

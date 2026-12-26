@@ -11,7 +11,7 @@ name = "app"
 
 [dependencies]
 async-trait = "0.1"
-laravel-rust = { version = "0.5", features = ["database-mysql", "database-sqlite"] }
+laravel-rust = { version = "0.5", features = ["database-mysql", "database-sqlite", "redis", "sqs"] }
 laravel-fortify = { version = "0.8", features = ["mysql", "sqlite"] }
 laravel-passkey = { version = "0.6", features = ["mysql", "sqlite"] }
 mimalloc = "0.1"

@@ -86,10 +86,7 @@ fn the_image_leads_with_the_quote_when_there_is_one() {
 
 #[test]
 fn the_image_shows_the_address_without_its_scheme() {
-    assert_eq!(
-        site_address("https://www.honestthoughts.example"),
-        "honestthoughts.example"
-    );
+    assert_eq!(site_address("https://www.unsign.example"), "unsign.example");
     assert_eq!(site_address("http://localhost:8000/"), "localhost");
 }
 
@@ -101,7 +98,7 @@ fn any_headline_can_be_drawn() {
         "x".repeat(280),
         "Ünïcode 🙂 مرحبا".to_owned(),
     ] {
-        assert!(share_images::draw(&headline, "honestthoughts.example").is_ok());
+        assert!(share_images::draw(&headline, "unsign.example").is_ok());
     }
 }
 
