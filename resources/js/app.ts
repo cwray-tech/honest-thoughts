@@ -6,7 +6,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Honest Thoughts';
+const appName = import.meta.env.VITE_APP_NAME || 'Unsign';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
