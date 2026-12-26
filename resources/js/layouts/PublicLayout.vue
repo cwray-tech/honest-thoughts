@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { PenLine } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import GitHubIcon from '@/components/GitHubIcon.vue';
 import NotificationBell from '@/components/NotificationBell.vue';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import {
 import { Toaster } from '@/components/ui/sonner';
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { getInitials } from '@/composables/useInitials';
-import { home, login, register } from '@/routes';
+import { home, login, privacy, register, terms } from '@/routes';
 import { store as startStory } from '@/routes/write';
 
 const page = usePage();
@@ -101,17 +102,32 @@ const user = computed(() => page.props.auth.user);
         </main>
 
         <footer
-            class="border-t border-border/60 py-8 text-center text-sm text-muted-foreground"
+            class="border-t border-border/60 py-8 text-sm text-muted-foreground"
         >
-            <p>Write honestly. Your name stays yours.</p>
-            <a
-                href="https://github.com/cwray-tech/unsign"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mt-2 inline-block underline underline-offset-4 hover:text-foreground"
+            <div
+                class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4"
             >
-                GitHub
-            </a>
+                <nav aria-label="Legal" class="flex items-center gap-5">
+                    <Link :href="terms()" class="hover:text-foreground">
+                        Terms
+                    </Link>
+                    <Link :href="privacy()" class="hover:text-foreground">
+                        Privacy
+                    </Link>
+                </nav>
+                <p class="hidden sm:block">
+                    Write honestly. Your name stays yours.
+                </p>
+                <a
+                    href="https://github.com/cwray-tech/unsign"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Unsign on GitHub"
+                    class="-m-2 p-2 hover:text-foreground"
+                >
+                    <GitHubIcon class="size-5" />
+                </a>
+            </div>
         </footer>
 
         <Toaster />

@@ -18,6 +18,7 @@ void createInertiaApp({
                 name === 'Following' ||
                 name === 'Notifications' ||
                 name === 'MatureContent' ||
+                name.startsWith('legal/') ||
                 name.startsWith('posts/') ||
                 name.startsWith('authors/'):
                 return PublicLayout;
