@@ -47,7 +47,6 @@ const publishedOn = props.post.published_at
 </script>
 
 <template>
-    <!-- The description and link preview tags are rendered by the server in app.blade.php -->
     <Head :title="post.title">
         <meta
             v-if="post.is_mature"

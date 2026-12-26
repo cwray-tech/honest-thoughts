@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        {# Apply the visitor's color theme before the page renders #}
+        <script>
+            (function() {
+                const appearance = (document.cookie.match(/(?:^|; )appearance=(\w+)/) || [])[1] || 'system';
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+                if (appearance === 'dark' || (appearance === 'system' && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
+        <style>
+            html { background-color: oklch(1 0 0); }
+            html.dark { background-color: oklch(0.145 0 0); }
+        </style>
+
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/site.webmanifest">
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+
+        {# Home-screen app on iOS: title, status bar and a launch screen per iPhone size #}
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Honest Thoughts">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        {% for image_width, image_height, width, height, ratio in [
+            [1320, 2868, 440, 956, 3],
+            [1206, 2622, 402, 874, 3],
+            [1290, 2796, 430, 932, 3],
+            [1179, 2556, 393, 852, 3],
+            [1284, 2778, 428, 926, 3],
+            [1170, 2532, 390, 844, 3],
+            [1125, 2436, 375, 812, 3],
+            [1242, 2688, 414, 896, 3],
+            [828, 1792, 414, 896, 2],
+            [750, 1334, 375, 667, 2],
+        ] %}
+            <link rel="apple-touch-startup-image" href="/splash/apple-splash-{{ image_width }}x{{ image_height }}.png" media="(device-width: {{ width }}px) and (device-height: {{ height }}px) and (-webkit-device-pixel-ratio: {{ ratio }}) and (orientation: portrait)">
+        {% endfor %}
+
+        {# Description and link previews: crawlers don't run JavaScript, so these are rendered on the server. Stories and profiles pass their own open_graph data #}
+        {% set preview = open_graph or {} %}
+        {% set title = preview.title or site.name %}
+        {% set description = preview.description or site.description %}
+        {% set url = preview.url or site.url %}
+        {% set image = preview.image or site.image %}
+        <meta name="description" content="{{ description }}">
+        <link rel="canonical" href="{{ url }}">
+        <meta property="og:type" content="{{ preview.type or 'website' }}">
+        <meta property="og:site_name" content="{{ site.name }}">
+        <meta property="og:title" content="{{ title }}">
+        <meta property="og:description" content="{{ description }}">
+        <meta property="og:url" content="{{ url }}">
+        <meta property="og:image" content="{{ image }}">
+        <meta property="og:image:width" content="{{ site.image_width }}">
+        <meta property="og:image:height" content="{{ site.image_height }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ title }}">
+        <meta name="twitter:description" content="{{ description }}">
+        <meta name="twitter:image" content="{{ image }}">
+
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600">
+
+        {{ vite("resources/css/app.css", "resources/js/app.ts", "resources/js/pages/" ~ page.component ~ ".vue") }}
+        {{ inertia_head }}
+    </head>
+    <body class="font-sans antialiased">
+        {{ inertia }}
+    </body>
+</html>

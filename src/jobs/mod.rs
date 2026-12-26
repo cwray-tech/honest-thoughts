@@ -1,0 +1,3 @@
+mod notify_followers_of_new_story;
+
+pub use notify_followers_of_new_story::NotifyFollowersOfNewStory;
