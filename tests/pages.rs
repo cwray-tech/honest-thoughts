@@ -139,3 +139,19 @@ async fn secrets_never_reach_the_page(app: Application) -> laravel::Result<()> {
 
     Ok(())
 }
+
+#[laravel::test]
+async fn guests_can_read_the_legal_pages(app: Application) -> laravel::Result<()> {
+    app.get("/privacy")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("legal/Privacy");
+    app.get("/terms")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("legal/Terms");
+
+    Ok(())
+}
