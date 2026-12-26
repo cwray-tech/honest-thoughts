@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight } from '@lucide/vue';
 import { computed, nextTick } from 'vue';
 import { Button } from '@/components/ui/button';
+import { RESPOND_ID } from '@/composables/useReadingPlace';
 import { show as showPage } from '@/routes/posts/pages';
 import type { Post } from '@/types';
 
@@ -22,12 +23,10 @@ function pageUrl(page: number): string {
     });
 }
 
-/** Keyboard and screen reader users carry on from the top of the new page. */
-async function focusNewPage(): Promise<void> {
+/** Keyboard and screen reader users carry on from where the new page opens. */
+async function focusOn(id: string): Promise<void> {
     await nextTick();
-    document
-        .getElementById('story-page-heading')
-        ?.focus({ preventScroll: true });
+    document.getElementById(id)?.focus({ preventScroll: true });
 }
 </script>
 
@@ -47,7 +46,7 @@ async function focusNewPage(): Promise<void> {
                     rel="prev"
                     aria-label="Previous page"
                     data-test="previous-page"
-                    @success="focusNewPage"
+                    @success="focusOn('story-page-heading')"
                 >
                     <ArrowLeft class="size-4" aria-hidden="true" />
                     Previous
@@ -69,7 +68,7 @@ async function focusNewPage(): Promise<void> {
                     rel="next"
                     aria-label="Next page"
                     data-test="next-page"
-                    @success="focusNewPage"
+                    @success="focusOn('story-page-heading')"
                 >
                     Next
                     <ArrowRight class="size-4" aria-hidden="true" />
@@ -82,9 +81,10 @@ async function focusNewPage(): Promise<void> {
             class="mt-6 text-center text-sm text-muted-foreground"
         >
             <Link
-                :href="pageUrl(post.pages_count)"
+                :href="`${pageUrl(post.pages_count)}#${RESPOND_ID}`"
                 class="inline-block underline underline-offset-4 hover:text-foreground"
-                @success="focusNewPage"
+                data-test="skip-to-respond"
+                @success="focusOn(RESPOND_ID)"
             >
                 Skip to the last page
             </Link>

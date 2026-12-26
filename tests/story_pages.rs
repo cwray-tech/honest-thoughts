@@ -162,6 +162,33 @@ async fn pages_that_do_not_exist_respond_with_404(app: Application) -> laravel::
 }
 
 #[laravel::test]
+async fn readers_already_in_a_shortened_story_move_to_its_last_page(app: Application) -> laravel::Result<()> {
+    let long = create!(Post::factory() { body: three_page_story() }).await?;
+    let short = Post::factory().create().await?;
+    let draft = create!(Post::factory().draft() { body: three_page_story() }).await?;
+
+    let page = app.get(url(&long).await?).await.assert_inertia();
+    let version = page.page().version.clone();
+
+    for (post, last_page) in [(&long, "/3"), (&short, "")] {
+        let url = url(post).await?;
+
+        app.get(format!("{url}/9"))
+            .header("X-Inertia", "true")
+            .header("X-Inertia-Version", &version)
+            .await
+            .assert_redirect_to(format!("{url}{last_page}"));
+    }
+    app.get(format!("{}/9", url(&draft).await?))
+        .header("X-Inertia", "true")
+        .header("X-Inertia-Version", &version)
+        .await
+        .assert_not_found();
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_page_opens_only_under_its_own_author_and_beside_the_share_image(app: Application) -> laravel::Result<()> {
     let post = create!(Post::factory() { body: three_page_story() }).await?;
     let other = User::factory().create().await?;

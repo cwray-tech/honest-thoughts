@@ -38,7 +38,12 @@ export const PageBreaks = Extension.create({
 
 /** `pageStarts` holds the index of each page's first top-level block. */
 export function showPageBreaks(editor: Editor, pageStarts: number[]): void {
-    editor.view.dispatch(editor.state.tr.setMeta(key, pageStarts));
+    editor.view.dispatch(
+        editor.state.tr
+            .setMeta(key, pageStarts)
+            // Otherwise Tiptap may add an empty last paragraph, which would be saved...
+            .setMeta('skipTrailingNode', true),
+    );
 }
 
 function drawMarks(story: Node, pageStarts: number[]): DecorationSet {

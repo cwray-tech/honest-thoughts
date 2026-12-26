@@ -1,4 +1,4 @@
-use laravel::inertia::Page;
+use laravel::http::Response;
 use laravel::prelude::*;
 use serde::Deserialize;
 
@@ -16,7 +16,7 @@ pub async fn show(
     post: Post,
     Params(params): Params<PageParams>,
     request: Request,
-) -> laravel::Result<Page> {
+) -> laravel::Result<Response> {
     laravel::abort_if(params.page <= 1, 404)?;
 
     posts::open_at(params.page, author, post, request).await

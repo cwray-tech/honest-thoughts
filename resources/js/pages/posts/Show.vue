@@ -10,7 +10,7 @@ import ShareButton from '@/components/story/ShareButton.vue';
 import StoryPageNav from '@/components/story/StoryPageNav.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useReadingPlace } from '@/composables/useReadingPlace';
+import { RESPOND_ID, useReadingPlace } from '@/composables/useReadingPlace';
 import { show as authorProfile } from '@/routes/authors';
 import { show as showPost } from '@/routes/posts';
 import { show as showPage } from '@/routes/posts/pages';
@@ -76,7 +76,7 @@ const { stop: stopWatchingEnd } = useIntersectionObserver(
     ([end]) => {
         if (end?.isIntersecting) {
             stopWatchingEnd();
-            void finish();
+            finish();
         }
     },
 );
@@ -195,7 +195,9 @@ const { stop: stopWatchingEnd } = useIntersectionObserver(
 
         <div
             v-if="post.status === 'published' && reactions && reactionTypes"
-            class="mt-12 flex flex-wrap items-center justify-between gap-4 border-y py-4"
+            :id="RESPOND_ID"
+            tabindex="-1"
+            class="mt-12 flex scroll-mt-24 flex-wrap items-center justify-between gap-4 border-y py-4 outline-none"
         >
             <ReactionBar
                 :post-id="post.id"

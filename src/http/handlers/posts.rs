@@ -1,7 +1,8 @@
 use std::collections::BTreeMap;
 
 use laravel::head::{self, Head};
-use laravel::inertia::{self, Page, props};
+use laravel::http::{IntoResponse, Response};
+use laravel::inertia::{self, props};
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
@@ -13,13 +14,13 @@ use crate::models::{Comment, FollowState, Post, Reaction, ReactionType, ReportRe
 use crate::policies::PostPolicy;
 
 /// A story, or the mature content gate when the reader has not opted in.
-pub async fn show(author: User, post: Post, request: Request) -> laravel::Result<Page> {
+pub async fn show(author: User, post: Post, request: Request) -> laravel::Result<Response> {
     open_at(1, author, post, request).await
 }
 
 /// Opens the story at one of its pages. Readers respond on the last page, once they have read it
 /// all, so the comments and their spoilers stay off the earlier ones.
-pub async fn open_at(page: usize, author: User, post: Post, request: Request) -> laravel::Result<Page> {
+pub async fn open_at(page: usize, author: User, post: Post, request: Request) -> laravel::Result<Response> {
     let viewer: Option<User> = request.user().await?;
 
     if !PostPolicy::view(viewer.as_ref(), &post) {
@@ -27,13 +28,18 @@ pub async fn open_at(page: usize, author: User, post: Post, request: Request) ->
     }
 
     if !post.is_readable_by(viewer.as_ref()) {
-        return Ok(inertia::render(
-            "posts/MatureGate",
-            props! { author => AuthorResource::from(&author) },
-        ));
+        return Ok(
+            inertia::render("posts/MatureGate", props! { author => AuthorResource::from(&author) }).into_response(),
+        );
     }
 
     let pages = StoryPages::of(&post);
+
+    // The author may have shortened the story while the reader had it open...
+    if page > pages.count() && request.header("X-Inertia").is_some() {
+        return Ok(Redirect::to(page_url(&author, &post, pages.count())?).into_response());
+    }
+
     laravel::abort_if(!pages.has(page), 404)?;
     let is_last_page = page == pages.count();
 
@@ -101,7 +107,18 @@ pub async fn open_at(page: usize, author: User, post: Post, request: Request) ->
             reportReasons => ReportReason::ALL.map(|reason| json!({ "value": reason, "label": reason.label() })),
         },
     )
-    .with_view_data("open_graph", open_graph))
+    .with_view_data("open_graph", open_graph)
+    .into_response())
+}
+
+fn page_url(author: &User, post: &Post, page: usize) -> laravel::Result<String> {
+    let url = if page == 1 {
+        route!(self::show, author, post)?
+    } else {
+        route!(story_pages::show, author, post, page)?
+    };
+
+    Ok(url.to_string())
 }
 
 async fn reaction_summary(post_id: i64, viewer_id: Option<i64>) -> laravel::Result<Value> {
@@ -130,17 +147,12 @@ fn open_graph(
     }
 
     let image = route!(images::show, author, post)?;
-    let url = if page == 1 {
-        route!(self::show, author, post)?
-    } else {
-        route!(story_pages::show, author, post, page)?
-    };
 
     Ok(Some(json!({
         "type": "article",
         "title": title,
         "description": pages.excerpt(page),
-        "url": url.to_string(),
+        "url": page_url(author, post, page)?,
         "image": format!("{image}?v={}", share_images::version_of(post)),
     })))
 }

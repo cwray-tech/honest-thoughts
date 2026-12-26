@@ -42,7 +42,8 @@ async function remove({ post }: ReadingPlace): Promise<void> {
             Long stories you’re in the middle of. Only you can see this list.
         </p>
 
-        <InfiniteScroll data="places" class="mt-6 divide-y">
+        <!-- Removing a story reloads this address, which has to stay the start of the list. -->
+        <InfiniteScroll data="places" preserve-url class="mt-6 divide-y">
             <div v-for="place in places.data" :key="place.post.id">
                 <PostCard
                     :post="place.post"

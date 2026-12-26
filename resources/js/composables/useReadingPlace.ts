@@ -5,11 +5,17 @@ import type { Ref } from 'vue';
 import { destroy, update } from '@/routes/posts/reading-place';
 import type { Post } from '@/types';
 
+/** Where readers land when they skip the story to respond to it. */
+export const RESPOND_ID = 'respond';
+
+/** Every page's requests wait here for their turn, so the last page opened is the one saved. */
+let requests: Promise<void> = Promise.resolve();
+
 type ReadingPlace = {
     /** The page to offer the reader on the story's first page. */
     pageToContinue: Ref<number | null>;
     /** Forgets the place once the reader reaches the end. */
-    finish: () => Promise<void>;
+    finish: () => void;
 };
 
 /**
@@ -31,18 +37,22 @@ export function useReadingPlace(
         {},
         { initOnMounted: true },
     );
-    const keepsPlace =
+    let keepsPlace =
         post.pages_count > 1 &&
         (options.signedIn ? options.canKeepPlace : post.status === 'published');
-    let saved: Promise<unknown> = Promise.resolve();
 
     onMounted(() => {
+        // Skipping ahead to respond isn't reading, so the place stays where it was...
+        if (window.location.hash === `#${RESPOND_ID}`) {
+            keepsPlace = false;
+        }
+
         if (!keepsPlace) {
             return;
         }
 
         if (post.page > 1) {
-            saved = keep();
+            keep();
         } else if (!options.signedIn) {
             const page = Math.min(
                 Number(placesInBrowser.value[post.id]) || 1,
@@ -53,22 +63,20 @@ export function useReadingPlace(
         }
     });
 
-    async function keep(): Promise<void> {
+    function keep(): void {
         if (!options.signedIn) {
             placesInBrowser.value[post.id] = post.page;
 
             return;
         }
 
-        await ignoringFailure(http.put(update.url(post.id)));
+        inTurn(() => http.put(update.url(post.id)));
     }
 
-    async function finish(): Promise<void> {
+    function finish(): void {
         if (!keepsPlace) {
             return;
         }
-
-        await saved;
 
         if (!options.signedIn) {
             delete placesInBrowser.value[post.id];
@@ -76,17 +84,17 @@ export function useReadingPlace(
             return;
         }
 
-        await ignoringFailure(http.delete(destroy.url(post.id)));
+        inTurn(() => http.delete(destroy.url(post.id)));
     }
 
     return { pageToContinue, finish };
 }
 
 /** Losing a place, while offline for example, should never interrupt reading. */
-async function ignoringFailure(request: Promise<unknown>): Promise<void> {
-    try {
-        await request;
-    } catch {
+function inTurn(request: () => Promise<unknown>): void {
+    requests = requests.then(request).then(
+        () => undefined,
         // The next page the reader opens saves their place again...
-    }
+        () => undefined,
+    );
 }
