@@ -39,7 +39,7 @@ const steps = [
                 <h1
                     class="font-serif text-5xl leading-[1.05] font-bold tracking-tight text-balance sm:text-6xl"
                 >
-                    Say what you really think.
+                    Write what you wouldn’t sign.
                 </h1>
                 <p class="mt-5 max-w-md text-lg text-muted-foreground">
                     Unsign is a place to write under a pen name. Readers see
