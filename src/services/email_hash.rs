@@ -1,5 +1,6 @@
 use argon2::{Algorithm, Argon2, Params, Version};
 use laravel::validation::{Field, RuleError, ValidationRule};
+use tokio::sync::Semaphore;
 
 use crate::config::accounts::Accounts;
 use crate::models::User;
@@ -9,6 +10,10 @@ const MIN_KEY_LENGTH: usize = 32;
 /// Shared by every address, because an account is found by its hash. The secret key protects the
 /// hashes instead...
 const SALT: &[u8] = b"unsign.email-hash.v1";
+
+/// Each hash fills 19 MiB of memory, and visitors can ask for as many as they like, so the rest wait
+/// their turn...
+static TURNS: Semaphore = Semaphore::const_new(4);
 
 #[derive(Debug, thiserror::Error)]
 pub enum EmailHashError {
@@ -29,7 +34,15 @@ pub async fn make(email: &str) -> laravel::Result<String> {
         .ok_or(EmailHashError::MissingKey)?;
     let email = email.trim().to_lowercase();
 
-    Ok(tokio::task::spawn_blocking(move || hash(&email, &key)).await??)
+    let turn = TURNS.acquire().await?;
+
+    Ok(tokio::task::spawn_blocking(move || {
+        // Held here, because the hashing goes on when the visitor disconnects...
+        let _turn = turn;
+
+        hash(&email, &key)
+    })
+    .await??)
 }
 
 fn hash(email: &str, key: &str) -> Result<String, EmailHashError> {

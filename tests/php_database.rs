@@ -25,6 +25,10 @@ fn copy_of_fixture() -> String {
 
     let copy = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("php-app-{}.sqlite", COPIES.fetch_add(1, Ordering::Relaxed)));
+    // An earlier run's unfinished writes would be replayed into the new copy...
+    for leftover in ["sqlite-wal", "sqlite-shm"] {
+        let _ = fs::remove_file(copy.with_extension(leftover));
+    }
     fs::copy(
         concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/php-app.sqlite"),
         &copy,
@@ -151,6 +155,12 @@ async fn migrating_leaves_no_email_address_behind(app: Application) -> laravel::
     let fox = user("quietfox").await?;
     assert_eq!(fox.email_hash, email_hash::make("test@example.com").await?);
     assert!(db::query!("SELECT email FROM users").select().await.is_err());
+    assert!(
+        db::query!("SELECT email FROM password_reset_tokens")
+            .select()
+            .await
+            .is_err()
+    );
 
     Ok(())
 }

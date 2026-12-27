@@ -62,6 +62,9 @@ async fn authenticate(login: String, password: Password) -> laravel::Result<Opti
         User::username.eq(login)
     };
     let Some(mut user) = User::query().filter(is_theirs).first().await? else {
+        // Otherwise a quick answer would tell that the account doesn't exist...
+        let _ = hash::make(&password).await;
+
         return Ok(None);
     };
 
