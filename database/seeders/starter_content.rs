@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 
 use crate::actions::{comments, notifications, posts, reactions, stories};
 use crate::models::{Comment, Follow, Post, PostStatus, ReactionType, User};
+use crate::services::email_hash;
 
 #[derive(Deserialize)]
 struct Pen {
@@ -92,7 +93,7 @@ async fn find_or_create_user(pen: &Pen) -> laravel::Result<User> {
         create!(User {
             name: &pen.name,
             bio: &pen.bio,
-            email: format!("{}@example.com", pen.username),
+            email_hash: email_hash::make(&format!("{}@example.com", pen.username)).await?,
             email_verified_at: laravel::now(),
             password: str::password(32),
             ..

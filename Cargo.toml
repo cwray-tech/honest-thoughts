@@ -10,6 +10,7 @@ publish = false
 name = "app"
 
 [dependencies]
+argon2 = "0.6"
 async-trait = "0.1"
 laravel-rust = { version = "0.5", features = ["database-mysql", "database-sqlite", "redis", "sqs"] }
 laravel-fortify = { version = "0.8", features = ["mysql", "sqlite"] }
@@ -19,7 +20,7 @@ regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "rt"] }
 tracing = "0.1"
 unicode-width = "0.2"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
@@ -30,4 +31,13 @@ ab_glyph = "0.2.33"
 debug = "line-tables-only"
 
 [profile.dev.package."*"]
+debug = false
+
+# Hashing is slow by design, and far slower unoptimized.
+[profile.dev.package.argon2]
+opt-level = 3
+debug = false
+
+[profile.dev.package.blake2]
+opt-level = 3
 debug = false

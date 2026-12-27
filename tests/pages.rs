@@ -23,7 +23,7 @@ async fn the_feed_lists_only_stories_the_reader_may_see(app: Application) -> lar
         .component("Feed")
         .has_count("posts.data", 1)
         .equals("posts.data.0.id", visible.id)
-        .missing("posts.data.0.author.email");
+        .missing("posts.data.0.author.email_hash");
 
     let opted_in = User::factory().viewing_mature_content().create().await?;
     app.get("/")

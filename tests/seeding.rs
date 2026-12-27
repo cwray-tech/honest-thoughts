@@ -1,5 +1,6 @@
 use app::models::{Comment, Follow, Notification, Post, PostStatus, Reaction, User};
 use app::seeders;
+use app::services::email_hash;
 use laravel::testing::prelude::*;
 
 async fn counts() -> laravel::Result<[u64; 6]> {
@@ -23,7 +24,7 @@ async fn the_seeders_fill_a_fresh_install_and_can_add_to_an_existing_one(app: Ap
         .filter(User::username.eq("quietfox"))
         .first_or_fail()
         .await?;
-    assert_eq!(fox.email, "test@example.com");
+    assert_eq!(fox.email_hash, email_hash::make("test@example.com").await?);
     assert!(Post::query().filter(Post::user_id.eq(fox.id)).exists().await?);
     assert!(
         !Comment::query()

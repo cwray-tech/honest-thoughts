@@ -23,9 +23,14 @@ import { terms } from '@/routes';
         </p>
         <ul>
             <li>
-                <strong>Account details:</strong> your pen name, username, email
-                address, password and, if you add one, your bio. Your password
-                is stored only as a hash, so we can't read it.
+                <strong>Account details:</strong> your pen name, username,
+                password and, if you add one, your bio. Your password is stored
+                only as a hash, so we can't read it.
+            </li>
+            <li>
+                <strong>A hash of your email address, not the address:</strong>
+                it lets us recognize your address when you type it, but we can't
+                turn it back into the address.
             </li>
             <li>
                 <strong>Sign-in security:</strong> passkeys and two-factor
@@ -62,9 +67,9 @@ import { terms } from '@/routes';
                 show how many there are, not who they are.
             </li>
             <li>
-                <strong>Not shown to other users:</strong> your email address,
-                your drafts, the list of authors you follow and your place in
-                the stories you're reading.
+                <strong>Not shown to other users:</strong> your drafts, the list
+                of authors you follow and your place in the stories you're
+                reading.
             </li>
             <li>
                 <strong>Moderators:</strong> they see reported stories and
@@ -75,18 +80,26 @@ import { terms } from '@/routes';
 
         <h2>The limits of a pen name</h2>
         <p>
-            A pen name hides your identity from readers, not from us. We hold
-            your email address and IP address, and people with access to our
-            systems could connect them, and your drafts, to your pen name. The
-            details in a story can also give you away, so leave out anything
-            that would identify you or someone else.
+            A pen name hides your identity from readers, but not completely from
+            us. We can't look up your email address, but someone with access to
+            our systems who already has an address in mind could check whether
+            it belongs to an account. They could also connect your IP address
+            and your drafts to your pen name. The details in a story can give
+            you away too, so leave out anything that would identify you or
+            someone else.
+        </p>
+        <p>
+            Your address passes through our systems when you type it. If you ask
+            for a password reset, we send the email to the address you typed,
+            and our email provider keeps a record of that delivery which we can
+            see.
         </p>
 
         <h2>How we use it</h2>
         <p>We use your information to:</p>
         <ul>
             <li>run your account and publish what you choose to publish;</li>
-            <li>send emails about your account, such as password resets;</li>
+            <li>email you a password reset link when you ask for one;</li>
             <li>show notifications from authors you follow;</li>
             <li>review reports, prevent abuse and keep the site secure;</li>
             <li>meet our legal obligations.</li>
@@ -103,7 +116,10 @@ import { terms } from '@/routes';
                 <strong>Laravel Cloud</strong> hosts the site and its data in
                 the United States.
             </li>
-            <li><strong>Resend</strong> delivers our emails.</li>
+            <li>
+                <strong>Resend</strong> delivers our password reset emails, so
+                it receives the address you typed.
+            </li>
             <li>
                 <strong>Bunny Fonts</strong> serves a font, so your browser
                 sends it your IP address when you visit.
@@ -150,7 +166,7 @@ import { terms } from '@/routes';
                 Notifications already sent to your followers stay in their
                 inboxes, with your pen name and the story's title and opening
                 lines. Your own old notifications also stay in our database, but
-                are no longer linked to a name or email address.
+                are no longer linked to a name or account.
             </li>
             <li>
                 Sessions stop working after two hours without activity and are

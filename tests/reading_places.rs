@@ -68,7 +68,7 @@ async fn a_reader_continues_from_the_last_page_they_opened(app: Application) -> 
         .equals("places.data.0.post.id", post.id)
         .equals("places.data.0.page", 3)
         .equals("places.data.0.pages_count", 5)
-        .missing("places.data.0.post.author.email");
+        .missing("places.data.0.post.author.email_hash");
 
     Ok(())
 }

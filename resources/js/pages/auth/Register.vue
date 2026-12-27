@@ -18,7 +18,7 @@ defineOptions({
     layout: {
         title: 'Choose your pen name',
         description:
-            'Readers only ever see your pen name. Your email stays private.',
+            'Readers only ever see your pen name. We never keep your email address.',
     },
 });
 </script>
@@ -83,7 +83,8 @@ defineOptions({
                     placeholder="email@example.com"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Private. Used only to sign in and recover your account.
+                    We don’t keep it. We store a scrambled form that recognizes
+                    it when you sign in or reset your password.
                 </p>
                 <InputError :message="errors.email" />
             </div>

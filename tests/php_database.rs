@@ -10,7 +10,9 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use app::models::{Notification, Post, User};
+use app::services::email_hash;
 use laravel::Application;
+use laravel::db;
 use laravel::testing::prelude::*;
 use laravel_fortify::TwoFactorAuthenticationProvider;
 
@@ -41,6 +43,7 @@ fn php_app() -> Application {
         .with_envs([
             ("APP_ENV", "testing"),
             ("APP_KEY", APP_KEY),
+            ("EMAIL_HASH_KEY", "testing-only-key-that-protects-nothing"),
             ("BCRYPT_ROUNDS", "4"),
             ("CACHE_STORE", "memory"),
             ("DB_CONNECTION", connection),
@@ -52,12 +55,41 @@ fn php_app() -> Application {
         .create()
 }
 
+/// The PHP migrations that did the same work under other names.
+const DONE_IN_PHP: [&str; 11] = [
+    "0001_01_01_000001_create_sessions_table",
+    "2014_10_12_200000_add_two_factor_columns_to_users_table",
+    "0001_01_01_000002_create_cache_table",
+    "0001_01_01_000003_create_jobs_table",
+    "2026_12_26_000000_add_pen_name_columns_to_users_table",
+    "2026_12_26_000001_create_posts_table",
+    "2026_12_26_000002_create_comments_table",
+    "2026_12_26_000003_create_reactions_table",
+    "2026_12_26_000004_create_follows_table",
+    "2026_12_26_000005_create_notifications_table",
+    "2026_12_26_000006_create_reports_table",
+];
+
+/// Runs the migrations that the app gained since it left PHP.
+async fn migrate(app: &Application) -> laravel::Result<()> {
+    for migration in DONE_IN_PHP {
+        db::query!("INSERT INTO migrations (migration, batch) VALUES ({migration}, 1)")
+            .insert()
+            .await?;
+    }
+    app.command("migrate --force").await.assert_successful();
+
+    Ok(())
+}
+
 async fn user(username: &str) -> laravel::Result<User> {
     User::query().filter(User::username.eq(username)).first_or_fail().await
 }
 
 #[laravel::test(app = php_app)]
 async fn the_feed_shows_the_php_apps_published_stories(app: Application) -> laravel::Result<()> {
+    migrate(&app).await?;
+
     app.get("/")
         .acting_as(&user("quietfox").await?)
         .await
@@ -76,6 +108,8 @@ async fn the_feed_shows_the_php_apps_published_stories(app: Application) -> lara
 
 #[laravel::test(app = php_app)]
 async fn every_php_story_opens_or_is_refused_as_in_php(app: Application) -> laravel::Result<()> {
+    migrate(&app).await?;
+
     for post in Post::query().with(Post::author).get().await? {
         let response = app.get(format!("/@{}/{}", post.author.username, post.slug)).await;
 
@@ -95,7 +129,9 @@ async fn every_php_story_opens_or_is_refused_as_in_php(app: Application) -> lara
 }
 
 #[laravel::test(app = php_app)]
-async fn removed_php_comments_stay_only_with_visible_replies(app: Application) {
+async fn removed_php_comments_stay_only_with_visible_replies(app: Application) -> laravel::Result<()> {
+    migrate(&app).await?;
+
     app.get("/@quietfox/discussed-story")
         .await
         .assert_dont_see("Deleted with a reply")
@@ -104,10 +140,25 @@ async fn removed_php_comments_stay_only_with_visible_replies(app: Application) {
         .equals("comments.data.0.body", "Visible thread")
         .equals("comments.data.1.is_removed", true)
         .has_count("comments.data.1.replies", 1);
+
+    Ok(())
+}
+
+#[laravel::test(app = php_app)]
+async fn migrating_leaves_no_email_address_behind(app: Application) -> laravel::Result<()> {
+    migrate(&app).await?;
+
+    let fox = user("quietfox").await?;
+    assert_eq!(fox.email_hash, email_hash::make("test@example.com").await?);
+    assert!(db::query!("SELECT email FROM users").select().await.is_err());
+
+    Ok(())
 }
 
 #[laravel::test(app = php_app)]
 async fn a_php_password_logs_in(app: Application) -> laravel::Result<()> {
+    migrate(&app).await?;
+
     app.post("/login")
         .form([("login", "test@example.com"), ("password", "password")])
         .await
@@ -124,6 +175,8 @@ async fn a_php_password_logs_in(app: Application) -> laravel::Result<()> {
 
 #[laravel::test(app = php_app)]
 async fn a_php_two_factor_secret_is_still_required_and_accepted(app: Application) -> laravel::Result<()> {
+    migrate(&app).await?;
+
     let credentials = [("login", "admin@example.com"), ("password", "password")];
     let challenged = app.post("/login").form(credentials).await;
     challenged.assert_redirect_to("/two-factor-challenge").assert_guest();
@@ -150,6 +203,8 @@ async fn a_php_two_factor_secret_is_still_required_and_accepted(app: Application
 
 #[laravel::test(app = php_app)]
 async fn a_php_recovery_code_works_once(app: Application) -> laravel::Result<()> {
+    migrate(&app).await?;
+
     let credentials = [("login", "admin@example.com"), ("password", "password")];
     let recovery = [("recovery_code", "recovery-code-one")];
 
@@ -172,6 +227,8 @@ async fn a_php_recovery_code_works_once(app: Application) -> laravel::Result<()>
 
 #[laravel::test(app = php_app)]
 async fn php_notifications_can_be_read_and_opened(app: Application) -> laravel::Result<()> {
+    migrate(&app).await?;
+
     let notification = Notification::query()
         .filter(Notification::is_unread())
         .order_by(Notification::id)

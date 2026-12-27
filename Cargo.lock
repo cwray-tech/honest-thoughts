@@ -5373,6 +5373,7 @@ name = "unsign"
 version = "0.1.0"
 dependencies = [
  "ab_glyph",
+ "argon2",
  "async-trait",
  "image",
  "laravel-fortify",

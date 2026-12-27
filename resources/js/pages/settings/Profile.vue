@@ -92,19 +92,19 @@ const user = computed(() => page.props.auth.user);
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email address (private)</Label>
+                <Label for="email">New email address</Label>
                 <Input
                     id="email"
                     type="email"
                     class="mt-1 block w-full"
                     name="email"
-                    :default-value="user.email"
-                    required
-                    autocomplete="username"
-                    placeholder="Email address"
+                    autocomplete="off"
+                    placeholder="Leave empty to keep your current address"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Never shown to readers.
+                    We can't show your current address, because we don't keep
+                    it. We only store a scrambled form that recognizes it when
+                    you type it.
                 </p>
                 <InputError class="mt-2" :message="errors.email" />
             </div>

@@ -16,7 +16,7 @@ A place to write under a pen name. Readers see your words, never who you are.
 ## What it does
 
 - **Write** in an editor that saves as you type. Drafts stay private until you publish them.
-- **Read** without an account. Email addresses are never shown to anyone.
+- **Read** without an account. Email addresses are never shown to anyone, and never stored.
 - **Turn pages** in long stories, which are split for you, and pick up where you left off.
 - **Respond** with comments, replies and reactions, or let authors turn comments off.
 - **Follow** authors and choose which ones notify you about new stories.
@@ -39,6 +39,7 @@ You need Rust 1.99 or newer and Node.js 24.
 npm install
 cp .env.example .env
 cargo run -- key:generate
+# Set EMAIL_HASH_KEY in .env to the output of: openssl rand -base64 32
 cargo run -- migrate --seed
 npm run dev
 ```

@@ -1,12 +1,14 @@
 use laravel::hash::Password;
 use laravel::model::create;
 use laravel::prelude::*;
+use laravel::validation::{Rule, Rules};
 use laravel_fortify::contracts::CreatesNewUsers;
 
 use crate::models::User;
+use crate::services::email_hash::{self, UnusedEmail};
 
 #[laravel::input]
-#[validate(anyone)]
+#[validate(anyone, rules = Self::rules)]
 struct NewUser {
     #[validate(required, max_length(60))]
     name: String,
@@ -20,10 +22,16 @@ struct NewUser {
     )]
     username: String,
     #[transform(lowercase)]
-    #[validate(required, email, max_length(255), unique(User::email))]
+    #[validate(required, email, max_length(255))]
     email: String,
     #[validate(required, password, confirmed)]
     password: Password,
+}
+
+impl NewUser {
+    async fn rules(&self, _request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        Ok(rules.field("email", [Rule::custom(UnusedEmail::default())]))
+    }
 }
 
 /// Validates and creates a newly registered user.
@@ -36,7 +44,7 @@ impl CreatesNewUsers<User> for CreateNewUser {
         create!(User {
             name: &input.name,
             username: &input.username,
-            email: &input.email,
+            email_hash: email_hash::make(&input.email).await?,
             password: &input.password,
         })
         .await

@@ -29,7 +29,6 @@ pub fn configure() -> ApplicationBuilder {
             fortify.limiters.two_factor = Some("two-factor".to_owned());
             fortify.features = vec![
                 Feature::Registration,
-                Feature::ResetPasswords,
                 Feature::TwoFactorAuthentication(TwoFactorOptions::new().confirm(true).confirm_password(true)),
                 Feature::Passkeys(PasskeyOptions {
                     confirm_password: Some(true),
@@ -38,6 +37,10 @@ pub fn configure() -> ApplicationBuilder {
 
             // Fortify copied its default home here before this closure changed it...
             config.section_mut::<PasskeysConfig>().redirect = "/write".to_owned();
+        })
+        .with_errors(|errors, _| {
+            // Old input waits in the session, which is stored...
+            errors.dont_flash(["email", "login"]);
         })
         .with_providers(|list| {
             list.add(providers::fortify());
