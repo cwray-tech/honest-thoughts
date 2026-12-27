@@ -6,15 +6,17 @@ use laravel::prelude::*;
 use crate::http::resources::PostSummaryResource;
 use crate::models::{Post, User};
 
-/// The latest published stories the visitor is allowed to see.
+/// The latest published stories the reader is allowed to see, or the landing page for guests.
 pub async fn index(request: Request) -> laravel::Result<Page> {
-    let viewer: Option<User> = request.user().await?;
+    let Some(reader): Option<User> = request.user().await? else {
+        return Ok(inertia::render("Landing", props! {}));
+    };
 
     Ok(inertia::render(
         "Feed",
         props! {
             posts => inertia::scroll_with(async move || {
-                page_of_stories(Post::visible_to(viewer.as_ref()), PostSummaryResource::listed).await
+                page_of_stories(Post::visible_to(Some(&reader)), PostSummaryResource::listed).await
             }),
         },
     ))

@@ -81,7 +81,7 @@ jobs:
                       sleep 1
                   done
                   curl -fsS http://127.0.0.1:8000/ -o home.html
-                  grep -q 'Say what you really think.' home.html || { cat ssr.log serve.log; exit 1; }
+                  grep -q 'Write what you wouldn’t sign.' home.html || { cat ssr.log serve.log; exit 1; }
                   grep -q '<meta property="og:image"' home.html
 
     frontend:

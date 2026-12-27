@@ -57,8 +57,9 @@ async fn user(username: &str) -> laravel::Result<User> {
 }
 
 #[laravel::test(app = php_app)]
-async fn the_feed_shows_the_php_apps_published_stories(app: Application) {
+async fn the_feed_shows_the_php_apps_published_stories(app: Application) -> laravel::Result<()> {
     app.get("/")
+        .acting_as(&user("quietfox").await?)
         .await
         .assert_ok()
         .assert_dont_see("Deleted story")
@@ -69,6 +70,8 @@ async fn the_feed_shows_the_php_apps_published_stories(app: Application) {
         .component("Feed")
         .equals("posts.data.0.title", "Discussed story")
         .equals("posts.data.0.comments_count", 2);
+
+    Ok(())
 }
 
 #[laravel::test(app = php_app)]

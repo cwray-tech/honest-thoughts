@@ -8,13 +8,15 @@ fn url(author: &User, post: &Post) -> String {
 }
 
 #[laravel::test]
-async fn the_feed_lists_only_stories_the_visitor_may_see(app: Application) -> laravel::Result<()> {
+async fn the_feed_lists_only_stories_the_reader_may_see(app: Application) -> laravel::Result<()> {
     let visible = Post::factory().create().await?;
     Post::factory().draft().create().await?;
     Post::factory().mature().create().await?;
     Post::factory().create().await?.soft_delete().await?;
 
+    let reader = User::factory().create().await?;
     app.get("/")
+        .acting_as(&reader)
         .await
         .assert_ok()
         .assert_inertia()
@@ -29,6 +31,21 @@ async fn the_feed_lists_only_stories_the_visitor_may_see(app: Application) -> la
         .await
         .assert_inertia()
         .has_count("posts.data", 2);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn guests_see_the_landing_page_instead_of_stories(app: Application) -> laravel::Result<()> {
+    let post = Post::factory().create().await?;
+
+    app.get("/")
+        .await
+        .assert_ok()
+        .assert_dont_see(&post.title)
+        .assert_inertia()
+        .component("Landing")
+        .missing("posts");
 
     Ok(())
 }
