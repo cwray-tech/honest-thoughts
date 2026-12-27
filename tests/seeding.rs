@@ -38,7 +38,11 @@ async fn the_seeders_fill_a_fresh_install_and_can_add_to_an_existing_one(app: Ap
         .with(Post::author)
         .first_or_fail()
         .await?;
-    app.get("/").await.assert_ok().assert_see(&post.title);
+    app.get("/")
+        .acting_as(&*post.author)
+        .await
+        .assert_ok()
+        .assert_see(&post.title);
     app.get(format!("/@{}/{}", post.author.username, post.slug))
         .await
         .assert_ok();

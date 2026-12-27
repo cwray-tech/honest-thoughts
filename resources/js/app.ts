@@ -14,7 +14,8 @@ void createInertiaApp({
         switch (true) {
             case name === 'write/Edit':
                 return null;
-            case name === 'Feed' ||
+            case name === 'Landing' ||
+                name === 'Feed' ||
                 name === 'Following' ||
                 name === 'Reading' ||
                 name === 'Notifications' ||
