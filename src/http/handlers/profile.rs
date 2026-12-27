@@ -35,6 +35,12 @@ pub struct UpdateProfile {
     #[transform(lowercase)]
     #[validate(email, max_length(255))]
     email: Option<String>,
+    #[validate(
+        required_with(email).message("Enter your current password to change your email address."),
+        current_password
+    )]
+    #[allow(dead_code, reason = "the rules above check it")]
+    current_password: Option<Password>,
 }
 
 impl UpdateProfile {

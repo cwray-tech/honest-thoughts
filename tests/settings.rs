@@ -56,6 +56,7 @@ async fn the_profile_can_be_updated(app: Application) -> laravel::Result<()> {
             ("username", " NightOwl_42 "),
             ("bio", "Writes after midnight."),
             ("email", "Owl@Example.com"),
+            ("current_password", "password"),
         ])
         .await
         .assert_redirect_to("/settings/profile");
@@ -93,6 +94,7 @@ async fn the_profile_can_be_updated(app: Application) -> laravel::Result<()> {
             ("username", "nightowl_42"),
             ("bio", ""),
             ("email", "owl@example.com"),
+            ("current_password", "password"),
         ])
         .await
         .assert_redirect_to("/settings/profile");
@@ -105,13 +107,38 @@ async fn the_profile_can_be_updated(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
+async fn a_new_email_needs_the_current_password(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let update = |password: &'static str| {
+        app.patch("/settings/profile")
+            .acting_as(&user)
+            .from("/settings/profile")
+            .form([
+                ("name", "Night Owl"),
+                ("username", "night_owl"),
+                ("email", "thief@example.com"),
+                ("current_password", password),
+            ])
+    };
+
+    for password in ["", "wrong-password"] {
+        update(password)
+            .await
+            .assert_redirect_back_with_errors(&["current_password"]);
+    }
+    assert_eq!(fresh(&user).await?.email_hash, user.email_hash);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_username_and_email_must_be_valid_and_free(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     create!(User::factory() { username: "taken", email_hash: email_hash::make("taken@example.com").await? }).await?;
     let update = |username: &'static str, email: &'static str| {
         app.patch("/settings/profile")
             .acting_as(&user)
-            .json(json!({ "name": "Night Owl", "username": username, "email": email }))
+            .json(json!({ "name": "Night Owl", "username": username, "email": email, "current_password": "password" }))
     };
 
     update("Taken", "Taken@Example.com")

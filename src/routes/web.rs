@@ -35,7 +35,9 @@ pub fn routes(route: &mut Router) {
             .middleware(Throttle::per_minute(6).bucket("password"));
         route.redirect("/settings", "/settings/profile");
         route.get("/settings/profile", profile::edit);
-        route.patch("/settings/profile", profile::update);
+        route
+            .patch("/settings/profile", profile::update)
+            .middleware(Throttle::per_minute(10).bucket("profile"));
         route.delete("/settings/profile", profile::destroy);
         route.inertia("/settings/appearance", "settings/Appearance");
 
