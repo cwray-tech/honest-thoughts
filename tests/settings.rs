@@ -1,4 +1,5 @@
 use app::models::{Post, User};
+use app::services::email_hash;
 use laravel::model::create;
 use laravel::testing::prelude::*;
 use serde_json::json;
@@ -55,6 +56,7 @@ async fn the_profile_can_be_updated(app: Application) -> laravel::Result<()> {
             ("username", " NightOwl_42 "),
             ("bio", "Writes after midnight."),
             ("email", "Owl@Example.com"),
+            ("current_password", "password"),
         ])
         .await
         .assert_redirect_to("/settings/profile");
@@ -63,13 +65,26 @@ async fn the_profile_can_be_updated(app: Application) -> laravel::Result<()> {
     assert_eq!(updated.name, "Night Owl");
     assert_eq!(updated.username, "nightowl_42");
     assert_eq!(updated.bio.as_deref(), Some("Writes after midnight."));
-    assert_eq!(updated.email, "owl@example.com");
+    assert_eq!(updated.email_hash, email_hash::make("owl@example.com").await?);
 
     // The new address works for logging in, however it is typed...
     app.post("/login")
         .form([("login", "Owl@Example.com"), ("password", "password")])
         .await
         .assert_authenticated_as(&updated);
+
+    // Leaving the address empty keeps it...
+    app.patch("/settings/profile")
+        .acting_as(&updated)
+        .form([
+            ("name", "Night Owl"),
+            ("username", "nightowl_42"),
+            ("bio", "Writes after midnight."),
+            ("email", ""),
+        ])
+        .await
+        .assert_redirect_to("/settings/profile");
+    assert_eq!(fresh(&user).await?.email_hash, updated.email_hash);
 
     // Saving without changes is fine, and an emptied bio is removed...
     app.patch("/settings/profile")
@@ -79,12 +94,39 @@ async fn the_profile_can_be_updated(app: Application) -> laravel::Result<()> {
             ("username", "nightowl_42"),
             ("bio", ""),
             ("email", "owl@example.com"),
+            ("current_password", "password"),
         ])
         .await
         .assert_redirect_to("/settings/profile");
     let saved = fresh(&user).await?;
     assert_eq!(saved.bio, None);
+    assert_eq!(saved.email_hash, updated.email_hash);
     assert!(saved.email_verified_at.is_some());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_new_email_needs_the_current_password(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let update = |password: &'static str| {
+        app.patch("/settings/profile")
+            .acting_as(&user)
+            .from("/settings/profile")
+            .form([
+                ("name", "Night Owl"),
+                ("username", "night_owl"),
+                ("email", "thief@example.com"),
+                ("current_password", password),
+            ])
+    };
+
+    for password in ["", "wrong-password"] {
+        update(password)
+            .await
+            .assert_redirect_back_with_errors(&["current_password"]);
+    }
+    assert_eq!(fresh(&user).await?.email_hash, user.email_hash);
 
     Ok(())
 }
@@ -92,11 +134,11 @@ async fn the_profile_can_be_updated(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn a_username_and_email_must_be_valid_and_free(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    create!(User::factory() { username: "taken", email: "taken@example.com" }).await?;
+    create!(User::factory() { username: "taken", email_hash: email_hash::make("taken@example.com").await? }).await?;
     let update = |username: &'static str, email: &'static str| {
         app.patch("/settings/profile")
             .acting_as(&user)
-            .json(json!({ "name": "Night Owl", "username": username, "email": email }))
+            .json(json!({ "name": "Night Owl", "username": username, "email": email, "current_password": "password" }))
     };
 
     update("Taken", "Taken@Example.com")
@@ -120,7 +162,7 @@ async fn the_password_can_be_changed(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let login = |password: &'static str| {
         app.post("/login")
-            .form([("login", user.email.clone()), ("password", password.to_owned())])
+            .form([("login", user.username.clone()), ("password", password.to_owned())])
     };
     let here = login("password").await;
     let elsewhere = login("password").await;
@@ -164,7 +206,7 @@ async fn a_password_change_needs_the_current_and_a_strong_password(app: Applicat
             .assert_redirect_back_with_errors(&[field]);
     }
     app.post("/login")
-        .form([("login", user.email.as_str()), ("password", "password")])
+        .form([("login", user.username.as_str()), ("password", "password")])
         .await
         .assert_authenticated_as(&user);
 

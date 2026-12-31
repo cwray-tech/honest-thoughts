@@ -5,8 +5,9 @@ use laravel::inertia::{self, props};
 use laravel::model::update;
 use laravel_fortify::{FortifyServiceProvider, LoginRateLimiter, PasskeysServiceProvider};
 
-use crate::actions::fortify::{CreateNewUser, ResetUserPassword};
+use crate::actions::fortify::CreateNewUser;
 use crate::models::User;
+use crate::services::email_hash;
 
 /// What `AppServiceProvider` in the PHP app requires in production, for password managers.
 pub const PASSWORD_RULES: &str = "minlength: 12; required: lower; required: upper; required: digit; required: special;";
@@ -22,7 +23,6 @@ pub fn fortify() -> FortifyServiceProvider<User> {
             authenticate(login.trim().to_lowercase(), Password::from(password))
         })
         .create_users_using(CreateNewUser)
-        .reset_user_passwords_using(ResetUserPassword)
         .login_view_using(|request| {
             page(
                 "auth/Login",
@@ -30,19 +30,6 @@ pub fn fortify() -> FortifyServiceProvider<User> {
             )
         })
         .register_view_using(|_| page("auth/Register", props! { passwordRules => PASSWORD_RULES }))
-        .request_password_reset_link_view_using(|request| {
-            page("auth/ForgotPassword", props! { status => status(request) })
-        })
-        .reset_password_view_using(|request| {
-            page(
-                "auth/ResetPassword",
-                props! {
-                    email => laravel_fortify::input::string(request, "email"),
-                    token => request.route("token").map(str::to_owned),
-                    passwordRules => PASSWORD_RULES,
-                },
-            )
-        })
         .two_factor_challenge_view_using(|_| page("auth/TwoFactorChallenge", props! {}))
         .confirm_password_view_using(|_| page("auth/ConfirmPassword", props! {}))
         .limiter("login", |request| {
@@ -70,11 +57,14 @@ pub fn fortify() -> FortifyServiceProvider<User> {
 /// Finds the user by email address or username. Usernames never contain an "@".
 async fn authenticate(login: String, password: Password) -> laravel::Result<Option<User>> {
     let is_theirs = if login.contains('@') {
-        User::email.eq(login)
+        User::email_hash.eq(email_hash::make(&login).await?)
     } else {
         User::username.eq(login)
     };
     let Some(mut user) = User::query().filter(is_theirs).first().await? else {
+        // Otherwise a quick answer would tell that the account doesn't exist...
+        let _ = hash::make(&password).await;
+
         return Ok(None);
     };
 

@@ -209,7 +209,7 @@ async fn the_story_offers_only_what_the_viewer_may_do(app: Application) -> larav
 
     app.get(&story)
         .await
-        .assert_dont_see(&commenter.email)
+        .assert_dont_see(&commenter.email_hash)
         .assert_inertia()
         .equals("canComment", false)
         .equals("comments.data.0.can_delete", false)

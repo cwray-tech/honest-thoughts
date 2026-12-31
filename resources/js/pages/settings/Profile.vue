@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Form, Head, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,6 +24,7 @@ defineOptions({
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const newEmail = ref('');
 </script>
 
 <template>
@@ -40,6 +42,8 @@ const user = computed(() => page.props.auth.user);
         <Form
             v-if="user"
             v-bind="ProfileController.update.form()"
+            :options="{ preserveScroll: true }"
+            @success="newEmail = ''"
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
@@ -92,21 +96,35 @@ const user = computed(() => page.props.auth.user);
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email address (private)</Label>
+                <Label for="email">New email address</Label>
                 <Input
                     id="email"
                     type="email"
                     class="mt-1 block w-full"
                     name="email"
-                    :default-value="user.email"
-                    required
-                    autocomplete="username"
-                    placeholder="Email address"
+                    v-model="newEmail"
+                    autocomplete="off"
+                    placeholder="Leave empty to keep your current address"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Never shown to readers.
+                    We can't show your current address, because we don't keep
+                    it. We only store a scrambled form that recognizes it when
+                    you type it.
                 </p>
                 <InputError class="mt-2" :message="errors.email" />
+            </div>
+
+            <div v-if="newEmail" class="grid gap-2">
+                <Label for="current_password">Current password</Label>
+                <PasswordInput
+                    id="current_password"
+                    name="current_password"
+                    class="mt-1 block w-full"
+                    required
+                    autocomplete="current-password"
+                    placeholder="Needed to change your email address"
+                />
+                <InputError class="mt-2" :message="errors.current_password" />
             </div>
 
             <div class="flex items-center gap-4">

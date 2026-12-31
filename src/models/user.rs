@@ -7,14 +7,18 @@ use laravel_fortify::{PasskeyAuthenticatable, TwoFactorAuthenticatable};
 
 use crate::models::{Follow, Post};
 
+/// Accounts never keep an email address, only a hash that can recognize it when it is typed again.
 #[model]
 #[derive(Authenticatable)]
 pub struct User {
     pub id: i64,
     pub name: String,
+    #[auth(username)]
     pub username: String,
     pub bio: Option<String>,
-    pub email: String,
+    #[auth(email)]
+    #[serde(skip)]
+    pub email_hash: String,
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
     pub password: PasswordHash,
@@ -47,11 +51,16 @@ impl User {
 
 impl TwoFactorAuthenticatable for User {}
 
-impl PasskeyAuthenticatable for User {}
+impl PasskeyAuthenticatable for User {
+    fn passkey_username(&self) -> String {
+        self.username.clone()
+    }
+}
 
+/// Fortify requires this, but there is no address to give: mail sent to a user fails.
 impl From<&User> for Address {
     fn from(user: &User) -> Self {
-        Address::new(&user.email).with_name(&user.name)
+        Address::new("").with_name(&user.name)
     }
 }
 
@@ -65,7 +74,7 @@ impl UserFactory {
         create!(User {
             name: fake.name(),
             username: username,
-            email: fake.unique().email(),
+            email_hash: laravel::str::random(64),
             email_verified_at: laravel::now(),
             password: "password",
         })

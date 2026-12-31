@@ -1,11 +1,11 @@
-use laravel::auth::Authenticate;
+use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 use laravel_fortify::RequirePassword;
 
 use crate::http::handlers::{
-    authors, comments, feed, follows, mature_content, notifications, posts, profile, publications, reactions,
-    reading_places, reports, security, share_images, story_pages, write,
+    authors, comments, feed, follows, mature_content, new_passwords, notifications, password_reset_links, posts,
+    profile, publications, reactions, reading_places, reports, security, share_images, story_pages, write,
 };
 use crate::http::middleware::ensure_user_is_admin::ensure_user_is_admin;
 
@@ -14,6 +14,17 @@ pub fn routes(route: &mut Router) {
     route.get("/share-image.png", share_images::site);
     route.inertia("/privacy", "legal/Privacy");
     route.inertia("/terms", "legal/Terms");
+
+    route.middleware(RedirectIfAuthenticated).group(|route| {
+        route.get("/forgot-password", password_reset_links::create);
+        route
+            .post("/forgot-password", password_reset_links::store)
+            .middleware(Throttle::per_minute(6).bucket("password-reset-links"));
+        route.get("/reset-password/{token}", new_passwords::create);
+        route
+            .post("/reset-password", new_passwords::store)
+            .middleware(Throttle::per_minute(6).bucket("new-passwords"));
+    });
 
     route.middleware(Authenticate).group(|route| {
         route
@@ -24,7 +35,9 @@ pub fn routes(route: &mut Router) {
             .middleware(Throttle::per_minute(6).bucket("password"));
         route.redirect("/settings", "/settings/profile");
         route.get("/settings/profile", profile::edit);
-        route.patch("/settings/profile", profile::update);
+        route
+            .patch("/settings/profile", profile::update)
+            .middleware(Throttle::per_minute(10).bucket("profile"));
         route.delete("/settings/profile", profile::destroy);
         route.inertia("/settings/appearance", "settings/Appearance");
 

@@ -3,7 +3,6 @@ export type User = {
     name: string;
     username: string;
     bio: string | null;
-    email: string;
     is_admin: boolean;
     mature_content_confirmed_at: string | null;
     avatar?: string;

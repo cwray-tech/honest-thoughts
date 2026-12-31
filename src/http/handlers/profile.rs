@@ -3,9 +3,11 @@ use laravel::hash::Password;
 use laravel::inertia::{self, Page, props};
 use laravel::model::update;
 use laravel::prelude::*;
+use laravel::validation::{Rule, Rules};
 use serde_json::json;
 
 use crate::models::User;
+use crate::services::email_hash::{self, UnusedEmail};
 
 pub async fn edit(request: Request) -> laravel::Result<Page> {
     let status: Option<String> = request.session()?.get("status");
@@ -14,7 +16,7 @@ pub async fn edit(request: Request) -> laravel::Result<Page> {
 }
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(authenticated, rules = Self::rules)]
 pub struct UpdateProfile {
     #[validate(required, max_length(60))]
     name: String,
@@ -29,21 +31,42 @@ pub struct UpdateProfile {
     username: String,
     #[validate(max_length(500))]
     bio: Option<String>,
-    // Fortify looks accounts up by their lowercase email address...
+    /// A new address, or nothing to keep the current one, which the form can't show.
     #[transform(lowercase)]
-    #[validate(required, email, max_length(255), unique(User::email, ignore = user))]
-    email: String,
+    #[validate(email, max_length(255))]
+    email: Option<String>,
+    #[validate(
+        required_with(email).message("Enter your current password to change your email address."),
+        current_password
+    )]
+    #[allow(dead_code, reason = "the rules above check it")]
+    current_password: Option<Password>,
+}
+
+impl UpdateProfile {
+    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        let Some(user) = request.user::<User>().await? else {
+            return Ok(rules);
+        };
+
+        Ok(rules.field("email", [Rule::custom(UnusedEmail::except(&user))]))
+    }
 }
 
 pub async fn update(
     Authenticated(mut user): Authenticated<User>,
     Valid(input): Valid<UpdateProfile>,
 ) -> laravel::Result<Redirect> {
+    let email_hash = match &input.email {
+        Some(email) => email_hash::make(email).await?,
+        None => user.email_hash.clone(),
+    };
+
     update!(user {
         name: input.name,
         username: input.username,
         bio: input.bio,
-        email: input.email,
+        email_hash,
     })
     .await?;
     inertia::flash("toast", json!({ "type": "success", "message": "Profile updated." }))?;

@@ -2,6 +2,7 @@ use laravel::db::seeder;
 use laravel::model::create;
 
 use crate::models::User;
+use crate::services::email_hash;
 
 mod starter_content;
 
@@ -13,14 +14,14 @@ pub async fn database() -> laravel::Result<()> {
     create!(User::factory().admin() {
         name: "The Moderator",
         username: "moderator",
-        email: "admin@example.com",
+        email_hash: email_hash::make("admin@example.com").await?,
     })
     .await?;
 
     create!(User::factory() {
         name: "Quiet Fox",
         username: "quietfox",
-        email: "test@example.com",
+        email_hash: email_hash::make("test@example.com").await?,
     })
     .await?;
 

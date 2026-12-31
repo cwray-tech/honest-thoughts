@@ -1,4 +1,5 @@
 use app::models::User;
+use app::services::email_hash;
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
@@ -22,7 +23,8 @@ async fn a_visitor_can_register(app: Application) -> laravel::Result<()> {
         .filter(User::username.eq("new_writer"))
         .first_or_fail()
         .await?;
-    assert_eq!(writer.email, "writer@example.com");
+    assert_eq!(writer.email_hash, email_hash::make("writer@example.com").await?);
+    assert!(!format!("{writer:?}").to_lowercase().contains("writer@example.com"));
 
     Ok(())
 }
@@ -45,7 +47,9 @@ async fn a_weak_password_is_refused(app: Application) {
 
 #[laravel::test]
 async fn an_email_or_a_username_logs_in_however_it_is_typed(app: Application) -> laravel::Result<()> {
-    let user = create!(User::factory() { username: "night_owl", email: "owl@example.com" }).await?;
+    let user =
+        create!(User::factory() { username: "night_owl", email_hash: email_hash::make("owl@example.com").await? })
+            .await?;
 
     for login in ["owl@example.com", " OWL@Example.com ", "night_owl", "Night_Owl"] {
         app.post("/login")

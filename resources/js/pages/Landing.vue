@@ -115,7 +115,7 @@ const steps = [
                 <div>
                     <h3 class="font-semibold">Readers don’t see</h3>
                     <ul class="mt-3 space-y-2 text-muted-foreground">
-                        <li>Your email address</li>
+                        <li>Your email address, which we don’t keep either</li>
                         <li>Your drafts</li>
                         <li>Who you follow, or which stories you react to</li>
                         <li>What you’re in the middle of reading</li>
@@ -124,9 +124,10 @@ const steps = [
             </div>
 
             <p class="mt-10 max-w-2xl text-muted-foreground">
-                A pen name hides you from readers, not from us: we keep your
-                email address so you can sign in. Details in a story can give
-                you away too, so leave out anything that points to you. The
+                We don’t store your email address, only a scrambled form that
+                recognizes it when you sign in. We can still see things like
+                your IP address, and details in a story can give you away, so
+                leave out anything that points to you. The
                 <TextLink :href="privacy()">privacy policy</TextLink> has the
                 rest.
             </p>

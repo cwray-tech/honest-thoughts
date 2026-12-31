@@ -225,7 +225,7 @@ async fn the_queue_lists_open_reports_without_naming_the_reporter(app: Applicati
         .acting_as(&moderator().await?)
         .await
         .assert_dont_see(&reporter.username)
-        .assert_dont_see(&reporter.email)
+        .assert_dont_see(&reporter.email_hash)
         .assert_inertia()
         .component("admin/Reports")
         .has_count("reports.data", 2)

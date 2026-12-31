@@ -132,8 +132,8 @@ async fn a_profile_shows_the_follower_count_without_revealing_followers(app: App
         .acting_as(&reader)
         .await
         .assert_dont_see(&other.username)
-        .assert_dont_see(&other.email)
-        .assert_dont_see(&author.email)
+        .assert_dont_see(&other.email_hash)
+        .assert_dont_see(&author.email_hash)
         .assert_inertia()
         .component("authors/Show")
         .equals("followersCount", 2)
@@ -248,7 +248,7 @@ async fn the_authors_tab_lists_followed_authors_with_their_bell(app: Application
     app.get("/following?tab=authors")
         .acting_as(&reader)
         .await
-        .assert_dont_see(&author.email)
+        .assert_dont_see(&author.email_hash)
         .assert_inertia()
         .equals("tab", "authors")
         .has_count("authors", 1)
